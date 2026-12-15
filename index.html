@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>تنگه من V2 | My Strait</title>
+    <title>تنگه من | کمپین ۱۰ مرحله‌ای</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <style>
         :root {
             --bg-dark: #071926;
-            --hud-bg: rgba(10, 25, 41, 0.95);
+            --hud-bg: rgba(9, 22, 36, 0.96);
             --card-bg: #ffffff;
             --primary: #e63946;
             --accent: #2a9d8f;
@@ -37,65 +37,77 @@
             flex-direction: column;
         }
 
-        /* نوار اطلاعات بالای صفحه (HUD) */
+        /* نوار اطلاعات بالای صفحه */
         #hud {
             background: var(--hud-bg);
             border-bottom: 2px solid #1d4e6b;
-            padding: 8px 14px;
+            padding: 7px 14px;
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
             gap: 8px;
             z-index: 20;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
         }
 
-        .hud-left {
+        .hud-crew {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
-        .hud-title {
+        .captain-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #142d4c;
+            border: 1px solid #386fa4;
+            padding: 3px 10px 3px 6px;
+            border-radius: 999px;
+            font-size: 12px;
             font-weight: bold;
-            font-size: 15px;
-            color: #90e0ef;
+            color: #e0fbfc;
+        }
+
+        .captain-mini-svg {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #cfe2ff;
+            flex-shrink: 0;
         }
 
         .stage-badge {
             background: #1d3557;
-            border: 1px solid #457b9d;
+            border: 1px solid #ffd166;
             color: #ffd166;
-            padding: 2px 10px;
+            padding: 3px 10px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: bold;
         }
 
-        /* نشانگر گربه کشتی بالای صفحه */
         #cat-hud-badge {
             display: none;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
             background: linear-gradient(135deg, #f4a261, #e76f51);
             color: #1d1d1d;
-            padding: 3px 10px 3px 8px;
+            padding: 3px 10px 3px 7px;
             border-radius: 999px;
             font-size: 12px;
             font-weight: bold;
             box-shadow: 0 2px 8px rgba(244, 162, 97, 0.4);
-            animation: popIn 0.3s ease-out;
         }
-
-        #cat-hud-badge.visible {
-            display: flex;
-        }
+        #cat-hud-badge.visible { display: flex; }
 
         .hud-stats {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 7px;
             align-items: center;
         }
 
@@ -104,22 +116,19 @@
             border: 1px solid rgba(255, 255, 255, 0.14);
             padding: 4px 10px;
             border-radius: 999px;
-            font-size: 12.5px;
+            font-size: 12px;
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
         }
 
         .stat-pill.danger {
             border-color: #ff4d4d;
-            background: rgba(255, 77, 77, 0.25);
+            background: rgba(255, 77, 77, 0.28);
             color: #ffb3b3;
         }
 
-        .stat-value {
-            font-weight: bold;
-            color: #fff;
-        }
+        .stat-value { font-weight: bold; color: #fff; }
 
         /* محوطه دریا */
         #game-wrapper {
@@ -141,22 +150,22 @@
             top: 12px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(10, 25, 41, 0.9);
+            background: rgba(9, 22, 36, 0.92);
             border: 1px solid #48cae4;
             color: #fff;
             padding: 7px 16px;
             border-radius: 20px;
-            font-size: 13px;
+            font-size: 12.5px;
             z-index: 15;
             display: none;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
             white-space: nowrap;
             max-width: 92vw;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        /* کنترل‌های لمسی موبایل + کیبورد */
+        /* کنترل لمسی و دکمه‌ها */
         .touch-controls {
             position: absolute;
             bottom: 14px;
@@ -184,14 +193,14 @@
         }
 
         .t-btn {
-            width: 54px;
-            height: 54px;
+            width: 52px;
+            height: 52px;
             border-radius: 14px;
             border: 1px solid rgba(255, 255, 255, 0.3);
             background: rgba(12, 32, 52, 0.72);
             backdrop-filter: blur(4px);
             color: #fff;
-            font-size: 20px;
+            font-size: 19px;
             font-family: inherit;
             display: flex;
             align-items: center;
@@ -209,10 +218,10 @@
         .t-horn {
             width: auto;
             padding: 0 14px;
-            height: 46px;
-            font-size: 13px;
+            height: 44px;
+            font-size: 12.5px;
             font-weight: bold;
-            background: rgba(244, 162, 97, 0.9);
+            background: rgba(244, 162, 97, 0.92);
             color: #1d1d1d;
             border-color: #ffd166;
         }
@@ -222,10 +231,10 @@
             bottom: 14px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(10, 25, 41, 0.7);
+            background: rgba(9, 22, 36, 0.72);
             padding: 5px 12px;
             border-radius: 8px;
-            font-size: 11.5px;
+            font-size: 11px;
             color: #caf0f8;
             pointer-events: none;
             z-index: 12;
@@ -234,14 +243,14 @@
 
         @media (max-width: 720px) {
             #desktop-hint { display: none; }
-            .t-btn { width: 50px; height: 50px; font-size: 18px; }
+            .t-btn { width: 48px; height: 48px; font-size: 17px; }
         }
 
-        /* پنجره‌های دیالوگ */
+        /* مودال‌ها */
         .modal-overlay {
             position: absolute;
             inset: 0;
-            background: rgba(4, 12, 22, 0.74);
+            background: rgba(4, 12, 22, 0.76);
             backdrop-filter: blur(4px);
             display: none;
             justify-content: center;
@@ -249,21 +258,18 @@
             padding: 14px;
             z-index: 30;
         }
-
-        .modal-overlay.active {
-            display: flex;
-        }
+        .modal-overlay.active { display: flex; }
 
         .modal-card {
             background: var(--card-bg);
             color: var(--text-dark);
             width: 100%;
-            max-width: 530px;
-            max-height: 88vh;
+            max-width: 550px;
+            max-height: 90vh;
             overflow-y: auto;
-            border-radius: 15px;
+            border-radius: 16px;
             padding: 22px;
-            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
             text-align: right;
             animation: popIn 0.2s ease-out;
         }
@@ -274,21 +280,20 @@
         }
 
         .modal-title {
-            font-size: 19px;
+            font-size: 18.5px;
             font-weight: bold;
             color: var(--primary);
-            margin: 0 0 10px 0;
+            margin: 0 0 8px 0;
         }
 
         .modal-desc {
             font-size: 13.5px;
             line-height: 1.7;
             color: #334155;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
-        /* کارت پروفایل کاراکتر افسر */
-        .officer-profile {
+        .character-card {
             display: flex;
             align-items: center;
             gap: 14px;
@@ -299,27 +304,21 @@
             margin-bottom: 14px;
         }
 
-        .officer-avatar {
-            width: 84px;
-            height: 84px;
+        .avatar-box {
+            width: 82px;
+            height: 82px;
             flex-shrink: 0;
-            border-radius: 10px;
+            border-radius: 12px;
             background: #dbeafe;
             border: 2px solid #1e3a8a;
             overflow: hidden;
-        }
-
-        .officer-speech {
-            font-size: 13px;
-            line-height: 1.6;
-            color: #1e293b;
         }
 
         .btn {
             width: 100%;
             border: none;
             border-radius: 9px;
-            padding: 11px 16px;
+            padding: 10px 15px;
             font-family: inherit;
             font-size: 14px;
             font-weight: bold;
@@ -329,7 +328,6 @@
             color: #fff;
             background: var(--primary);
         }
-
         .btn:hover { background: #c92a37; }
         .btn:active { transform: scale(0.98); }
 
@@ -339,6 +337,13 @@
         .btn-secondary { background: #475569; }
         .btn-secondary:hover { background: #334155; }
 
+        .btn-small {
+            width: auto;
+            padding: 5px 10px;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
         .btn-choice {
             background: #f8fafc;
             color: #1e293b;
@@ -347,18 +352,14 @@
             font-weight: 600;
             line-height: 1.5;
         }
-
-        .btn-choice:hover {
-            background: #e2e8f0;
-            border-color: #64748b;
-        }
+        .btn-choice:hover { background: #e2e8f0; border-color: #64748b; }
 
         .choice-effect {
             display: block;
             font-size: 11.5px;
             color: #64748b;
             font-weight: normal;
-            margin-top: 3px;
+            margin-top: 2px;
         }
 
         .option-list {
@@ -372,21 +373,31 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 10px 12px;
+            padding: 9px 12px;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
             cursor: pointer;
-            font-size: 13.5px;
+            font-size: 13px;
+        }
+        .option-item:hover { background: #f8fafc; border-color: var(--accent); }
+        .option-item input { cursor: pointer; accent-color: var(--accent); }
+
+        .upgrade-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 12px 0;
         }
 
-        .option-item:hover {
+        .upgrade-card {
             background: #f8fafc;
-            border-color: var(--accent);
-        }
-
-        .option-item input {
-            cursor: pointer;
-            accent-color: var(--accent);
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }
 
         .permit-box {
@@ -433,7 +444,7 @@
         }
 
         .signature {
-            font-size: 12.5px;
+            font-size: 12px;
             color: #0d47a1;
             font-weight: bold;
             border-bottom: 1px solid #0d47a1;
@@ -454,16 +465,33 @@
             border-radius: 8px;
             font-size: 12.5px;
         }
+
+        .stage-story-box {
+            background: #eff6ff;
+            border-right: 4px solid #2563eb;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #1e3a8a;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
     </style>
 </head>
 <body>
 
 <!-- نوار وضعیت بالای صفحه -->
 <div id="hud">
-    <div class="hud-left">
-        <div class="hud-title">🚢 تنگه من</div>
-        <div class="stage-badge" id="hud-stage">مرحله ۱</div>
-        <!-- عکس گربه روی نوار بالا (وقتی گربه را بپذیرید ظاهر می‌شود) -->
+    <div class="hud-crew">
+        <!-- عکس و اسم ناخدا -->
+        <div class="captain-badge">
+            <div class="captain-mini-svg" id="hud-captain-avatar"></div>
+            <span id="hud-captain-name">ناخدا</span>
+        </div>
+
+        <div class="stage-badge" id="hud-stage">مرحله ۱ از ۱۰</div>
+
+        <!-- گربه ناخدا -->
         <div id="cat-hud-badge" title="گربه ملوان همراه شماست!">
             <svg width="24" height="24" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="32" cy="34" r="22" fill="#fff3e0" stroke="#3e2723" stroke-width="3"/>
@@ -474,21 +502,17 @@
                 <circle cx="39" cy="34" r="2.8" fill="#1b1b1b"/>
                 <polygon points="30,39 34,39 32,42" fill="#e91e63"/>
                 <path d="M28,44 Q32,48 36,44" stroke="#3e2723" stroke-width="2" fill="none" stroke-linecap="round"/>
-                <line x1="12" y1="36" x2="21" y2="38" stroke="#3e2723" stroke-width="2"/>
-                <line x1="12" y1="41" x2="21" y2="41" stroke="#3e2723" stroke-width="2"/>
-                <line x1="52" y1="36" x2="43" y2="38" stroke="#3e2723" stroke-width="2"/>
-                <line x1="52" y1="41" x2="43" y2="41" stroke="#3e2723" stroke-width="2"/>
             </svg>
             <span>گربه ناخدا</span>
         </div>
     </div>
 
     <div class="hud-stats">
-        <div class="stat-pill">💵 پول: <span class="stat-value" id="hud-money">$100,000</span></div>
-        <div class="stat-pill" id="pill-fuel">⛽ سوخت: <span class="stat-value" id="hud-fuel">100%</span></div>
-        <div class="stat-pill" id="pill-morale">😊 روحیه: <span class="stat-value" id="hud-morale">85%</span></div>
-        <div class="stat-pill" id="pill-cargo">📦 سلامت بار: <span class="stat-value" id="hud-cargo">100%</span></div>
-        <div class="stat-pill">🧭 مسیر: <span class="stat-value" id="hud-dist">...</span></div>
+        <div class="stat-pill">💵 <span class="stat-value" id="hud-money">$100,000</span></div>
+        <div class="stat-pill" id="pill-fuel">⛽ <span class="stat-value" id="hud-fuel">100%</span></div>
+        <div class="stat-pill" id="pill-morale">😊 <span class="stat-value" id="hud-morale">85%</span></div>
+        <div class="stat-pill" id="pill-cargo">📦 <span class="stat-value" id="hud-cargo">100%</span></div>
+        <div class="stat-pill">🧭 <span class="stat-value" id="hud-dist">...</span></div>
     </div>
 </div>
 
@@ -499,22 +523,21 @@
     <div id="status-banner">در حال حرکت...</div>
     <div id="desktop-hint">⌨️ حرکت: W A S D یا فلش‌ها | 📢 بوق: Space | 🖱️ انتخاب‌ها: موس</div>
 
-    <!-- کنترل لمسی روی صفحه (برای موبایل و موس) -->
+    <!-- کنترل لمسی -->
     <div class="touch-controls">
         <div class="touch-group">
-            <button class="t-btn" data-key="ArrowRight" title="چرخش به راست">▶️</button>
-            <button class="t-btn" data-key="ArrowLeft" title="چرخش به چپ">◀️</button>
+            <button class="t-btn" data-key="ArrowRight" title="چپ/راست">▶️</button>
+            <button class="t-btn" data-key="ArrowLeft" title="چپ/راست">◀️</button>
         </div>
         <div class="touch-group">
             <button class="t-btn t-horn" onclick="playHorn()">📢 بوق</button>
             <div class="touch-col">
-                <button class="t-btn" data-key="ArrowUp" title="حرکت به جلو">🔼</button>
-                <button class="t-btn" data-key="ArrowDown" title="دنده عقب / ترمز">🔽</button>
+                <button class="t-btn" data-key="ArrowUp" title="جلو">🔼</button>
+                <button class="t-btn" data-key="ArrowDown" title="عقب">🔽</button>
             </div>
         </div>
     </div>
 
-    <!-- پنجره دیالوگ -->
     <div id="modal-overlay" class="modal-overlay active">
         <div id="modal-card" class="modal-card"></div>
     </div>
@@ -522,18 +545,27 @@
 
 <script>
     // ==========================================
-    // داده‌ها و قراردادهای بار
+    // اسامی ناخدا، افسران و طراحی ۱۰ مرحله منحصربه‌فرد
     // ==========================================
+    const CAPTAIN_NAMES = [
+        "ناخدا کریم دریادل",
+        "ناخدا جلال بندری",
+        "ناخدا شهاب تنگستانی",
+        "ناخدا خسرو موج‌شکن",
+        "ناخدا بهرام خلیج‌فارس",
+        "ناخدا صمد لنج‌سوار"
+    ];
+
     const RANKS = ["سروان", "سرهنگ", "ناخدا دوم", "دریادار", "ناوبان یکم", "ناخدا سوم", "رئیس ناوبری"];
     const FIRST_NAMES = ["علیرضا", "محسن", "جواد", "غلامرضا", "اصغر", "حسین", "مرتضی", "فریدون", "عباس", "هاشم"];
     const LAST_NAMES = ["محسنی", "بابایی", "رضایی", "حسینی", "امیری", "بندری", "جباری", "هاشمی", "کوهستانی"];
     const SUFFIXES = ["سیلویی", "دشتی", "تنگستانی", "جاسکی", "قشمی", "مینابی", "هرمزی", "یک‌چشم", ""];
 
     const CARGO_CONTRACTS = {
-        crude: { name: "نفت خام (Crude Oil)", tollUsd: 45000, rewardUsd: 130000 },
-        lng: { name: "گاز مایع (LNG)", tollUsd: 35000, rewardUsd: 105000 },
-        food: { name: "مواد غذایی و غلات", tollUsd: 15000, rewardUsd: 65000 },
-        pesticide: { name: "کود شیمیایی", tollUsd: 10000, rewardUsd: 50000 }
+        crude: { name: "نفت خام (Crude Oil)", tollUsd: 40000, rewardUsd: 125000 },
+        lng: { name: "گاز مایع (LNG)", tollUsd: 32000, rewardUsd: 105000 },
+        food: { name: "مواد غذایی و غلات", tollUsd: 14000, rewardUsd: 65000 },
+        pesticide: { name: "کود شیمیایی", tollUsd: 9000, rewardUsd: 48000 }
     };
 
     const PAYMENT_METHODS = [
@@ -541,18 +573,112 @@
         { id: "btc", label: "بیت‌کوین (BTC)", desc: "انتقال سریع به ولت ناوگان" },
         { id: "saffron", label: "تهاتر با زعفران اعلای ایرانی", desc: "۲۰٪ تخفیف روی عوارض + خوشحالی افسر" },
         { id: "pos", label: "کارت‌خوان سیار روی قایق تندرو", desc: "۳٪ کارمزد موج‌سواری روی آب" },
-        { id: "cleaning", label: "خدمات فیزیکی (کارواش قایق گشتی)", desc: "بدون هزینه دلاری، اما روحیه خدمه کم می‌شود!" },
-        { id: "music", label: "خدمات هنری (تکنوازی سنتی روی عرشه)", desc: "۵۰٪ تخفیف عوارض + افزایش روحیه خدمه" }
+        { id: "cleaning", label: "خدمات فیزیکی (کارواش قایق گشتی)", desc: "بدون هزینه دلاری، اما روحیه خدمه کم می‌شود" },
+        { id: "music", label: "خدمات هنری (تکنوازی سنتی روی عرشه)", desc: "۵۰٪ تخفیف عوارض + افزایش روحیه" }
+    ];
+
+    // تعریف ۱۰ مرحله متفاوت از نظر آب‌وهوا، ترافیک، مین و رویدادها
+    const STAGES = [
+        {
+            stage: 1,
+            title: "مرحله ۱: اولین ماموریت کاپیتان",
+            story: "آسمان صاف و دریا آرام است! وقتش رسیده با کشتی باری راه بیفتید، شاید وسط راه یک همراه پشمالو هم پیدا کردید!",
+            weather: "clear",
+            seaTop: "#0c567a", seaBottom: "#083358",
+            windX: 0, traffic: 0, mines: 18, queueRange: [0, 1],
+            encounters: ["cat", "dolphins", "fishing"]
+        },
+        {
+            stage: 2,
+            title: "مرحله ۲: مه غلیظ تنگه",
+            story: "توده‌های مه روی دریا را گرفته‌اند! حواستان به جعبه‌های شناور، پهپاد گشتی و قاچاقچی سوخت باشد.",
+            weather: "fog",
+            seaTop: "#355070", seaBottom: "#1f364d",
+            windX: 0, traffic: 1, mines: 24, queueRange: [1, 2],
+            encounters: ["cargo_crate", "smuggler", "drone"]
+        },
+        {
+            stage: 3,
+            title: "مرحله ۳: طوفان فصلی خلیج",
+            story: "باران شدید و باد جانبی کشتی را به چپ و راست هل می‌دهد! مراقب امواج سهمگین دریا باشید.",
+            weather: "storm",
+            seaTop: "#13293d", seaBottom: "#091826",
+            windX: 28, traffic: 1, mines: 26, queueRange: [1, 2],
+            encounters: ["wave", "fishing", "dolphins"]
+        },
+        {
+            stage: 4,
+            title: "مرحله ۴: عبور شبانه با نورافکن",
+            story: "نیمه‌شب است و همه‌جا تاریک! فقط نور پروژکتور جلوی دماغه کشتی مسیر را روشن می‌کند. دلفین‌های شب‌تاب را ببینید!",
+            weather: "night",
+            seaTop: "#030b17", seaBottom: "#02060f",
+            windX: 0, traffic: 2, mines: 28, queueRange: [1, 2],
+            encounters: ["dolphins", "news_heli", "drone"]
+        },
+        {
+            stage: 5,
+            title: "مرحله ۵: ترافیک سنگین نفتکش‌ها",
+            story: "ساعت شلوغی آبراه است! کلی کشتی باری در مسیر حرکت می‌کنند و صف تنگه طولانی‌تر از همیشه است.",
+            weather: "clear",
+            seaTop: "#0a4c6e", seaBottom: "#072e4a",
+            windX: -12, traffic: 4, mines: 30, queueRange: [2, 3],
+            encounters: ["smuggler", "cargo_crate", "news_heli"]
+        },
+        {
+            stage: 6,
+            title: "مرحله ۶: حالت آماده‌باش امنیتی",
+            story: "پهپادهای گشتی همه جا پرواز می‌کنند و عوارض کمی سخت‌گیرانه‌تر شده. با آرامش از میدان مین رد شوید.",
+            weather: "fog",
+            seaTop: "#274059", seaBottom: "#152536",
+            windX: 15, traffic: 3, mines: 34, queueRange: [1, 3],
+            encounters: ["drone", "wave", "news_heli"]
+        },
+        {
+            stage: 7,
+            title: "مرحله ۷: گرمای طاقت‌فرسای جنوب",
+            story: "آفتاب ظهر داغ است و موتور مصرف سوخت بالاتری دارد! شاید قایق بستنی و نوشیدنی‌فروش وسط دریا نجاتتان دهد.",
+            weather: "heat",
+            seaTop: "#0077b6", seaBottom: "#023e8a",
+            windX: 0, traffic: 3, mines: 36, queueRange: [2, 3],
+            encounters: ["icecream", "smuggler", "fishing"]
+        },
+        {
+            stage: 8,
+            title: "مرحله ۸: محموله محرمانه در غروب خونین",
+            story: "غروب سرخ دریاست و شایعه محموله گران‌قیمت شما پیچیده! مراقب قایق‌های مزاحم دزدان دریایی باشید.",
+            weather: "sunset",
+            seaTop: "#4a1c40", seaBottom: "#1d1128",
+            windX: -22, traffic: 3, mines: 38, queueRange: [1, 2],
+            encounters: ["pirate", "cargo_crate", "wave"]
+        },
+        {
+            stage: 9,
+            title: "مرحله ۹: طوفان الکتریکی و رعدوبرق",
+            story: "شب وحشتناک طوفانی! رعد و برق هر چند ثانیه آسمان را روشن می‌کند، باد شدید است و میدان مین بسیار متراکم!",
+            weather: "lightning",
+            seaTop: "#0b132b", seaBottom: "#040814",
+            windX: 38, traffic: 4, mines: 44, queueRange: [2, 3],
+            encounters: ["wave", "drone", "pirate"]
+        },
+        {
+            stage: 10,
+            title: "مرحله ۱۰: ماموریت نهایی — افسانه تنگه هرمز",
+            story: "طلوع طلایی آخرین ماموریت! دریادار کل ناوگان ناظر این سفر است. از موج، دزد دریایی و ترافیک عبور کنید و اسطوره شوید!",
+            weather: "dawn",
+            seaTop: "#b56576", seaBottom: "#355070",
+            windX: -26, traffic: 5, mines: 48, queueRange: [2, 3],
+            encounters: ["admiral", "pirate", "wave", "dolphins"]
+        }
     ];
 
     // ==========================================
-    // مختصات دنیای بازی
+    // متغیرهای اصلی و مختصات
     // ==========================================
     const WORLD_WIDTH = 900;
     const START_Y = 3400;
-    const CHECKPOINT_Y = 1250;     // ورودی تنگه و صف
-    const STRAIT_EXIT_Y = 150;     // خروج از منطقه مین‌گذاری تنگه
-    const PORT_Y = -750;           // بندر مقصد بعد از تنگه
+    const CHECKPOINT_Y = 1250;
+    const STRAIT_EXIT_Y = 150;
+    const PORT_Y = -750;
 
     const canvas = document.getElementById("seaCanvas");
     const ctx = canvas.getContext("2d");
@@ -561,55 +687,52 @@
     let waveOffset = 0;
     let wakeParticles = [];
     let explosionParticles = [];
+    let rainDrops = [];
+    let fogClouds = [];
+    let lightningAlpha = 0;
     let shakeTimer = 0;
 
     let state = {
         stage: 1,
-        phase: "CONTRACT", // CONTRACT, SAILING, VISUAL_WAIT, EVENT, QUEUE_WAIT, AT_CHECKPOINT, PATROL_COMING, INSPECTION, CROSSING_STRAIT, POST_STRAIT, STAGE_CLEAR, GAME_OVER
+        phase: "INTRO",
+        captainName: CAPTAIN_NAMES[0],
+        captainSeed: 0,
         money: 100000,
         fuel: 100,
         morale: 85,
         cargoHealth: 100,
         hasCat: false,
         cargoKey: "crude",
+        upgrades: { armor: 0, engine: 0, radar: 0, cabin: 0 },
         triggeredEncounters: [],
         officerName: "",
         officerLook: {},
         inspectionStep: 1,
         selectedPayment: "usd",
-        finalCostText: "",
         checkpointOpen: false,
         queueShips: [],
         queueTimer: 0
     };
 
-    const player = {
-        x: WORLD_WIDTH / 2,
-        y: START_Y,
-        vx: 0,
-        vy: 0,
-        angle: -Math.PI / 2
-    };
+    const player = { x: WORLD_WIDTH / 2, y: START_Y, vx: 0, vy: 0, angle: -Math.PI / 2 };
+    const patrolBoat = { active: false, x: 720, y: 1120, angle: Math.PI, blinkTimer: 0 };
 
-    const patrolBoat = {
-        active: false,
-        x: 720,
-        y: 1120,
-        angle: Math.PI,
-        blinkTimer: 0
-    };
-
-    // موجودیت‌های دیداری وسط مسیر
-    let activeVisual = null; // { type: 'cat'|'dolphins'|'smuggler'|'drone'|'wave', timer, ... }
-    let smugglerBoat = { active: false, x: 0, y: 0, angle: 0, leaving: false };
-    let dolphins = [];
-    let droneObj = { active: false, x: 0, y: 0, prop: 0 };
-    let rocketWave = { active: false, x: 0, y: 0, vx: 0, vy: 0 };
-    let catRaft = { active: false, x: 0, y: 0 };
+    let trafficShips = [];
     let seaMines = [];
 
+    // موجودیت‌های رویدادهای دیداری
+    let activeVisual = null;
+    let smugglerBoat = { active: false, x: 0, y: 0, angle: -Math.PI / 2, leaving: false, vx: 0, vy: 0 };
+    let dolphins = [];
+    let droneObj = { active: false, x: 0, y: 0, prop: 0 };
+    let oceanWave = { active: false, x: 0, y: 0, vx: 0, vy: 0, phase: 0 };
+    let catRaft = { active: false, x: 0, y: 0 };
+    let crateObj = { active: false, x: 0, y: 0 };
+    let heliObj = { active: false, x: 0, y: 0, rotor: 0 };
+    let pirateSkiffs = [];
+
     // ==========================================
-    // افکت‌های صوتی با Web Audio API
+    // صداها (Web Audio API)
     // ==========================================
     let audioCtx = null;
     function getAudioCtx() {
@@ -622,19 +745,16 @@
         try {
             const ac = getAudioCtx();
             const now = ac.currentTime;
-            const osc1 = ac.createOscillator();
-            const osc2 = ac.createOscillator();
-            const gain = ac.createGain();
-            osc1.type = "sawtooth";
-            osc2.type = "triangle";
-            osc1.frequency.setValueAtTime(108, now);
-            osc2.frequency.setValueAtTime(162, now);
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.exponentialRampToValueAtTime(0.15, now + 0.08);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-            osc1.connect(gain); osc2.connect(gain); gain.connect(ac.destination);
-            osc1.start(now); osc2.start(now);
-            osc1.stop(now + 0.9); osc2.stop(now + 0.9);
+            const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain();
+            o1.type = "sawtooth"; o2.type = "triangle";
+            o1.frequency.setValueAtTime(106, now);
+            o2.frequency.setValueAtTime(159, now);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.exponentialRampToValueAtTime(0.15, now + 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+            o1.connect(g); o2.connect(g); g.connect(ac.destination);
+            o1.start(now); o2.start(now);
+            o1.stop(now + 0.9); o2.stop(now + 0.9);
         } catch (e) {}
     }
 
@@ -642,15 +762,14 @@
         try {
             const ac = getAudioCtx();
             const now = ac.currentTime;
-            const osc = ac.createOscillator();
-            const gain = ac.createGain();
-            osc.type = "sawtooth";
-            osc.frequency.setValueAtTime(140, now);
-            osc.frequency.exponentialRampToValueAtTime(32, now + 0.45);
-            gain.gain.setValueAtTime(0.25, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-            osc.connect(gain); gain.connect(ac.destination);
-            osc.start(now); osc.stop(now + 0.52);
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = "sawtooth";
+            o.frequency.setValueAtTime(140, now);
+            o.frequency.exponentialRampToValueAtTime(30, now + 0.45);
+            g.gain.setValueAtTime(0.24, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+            o.connect(g); g.connect(ac.destination);
+            o.start(now); o.stop(now + 0.52);
         } catch (e) {}
     }
 
@@ -658,25 +777,56 @@
         try {
             const ac = getAudioCtx();
             const now = ac.currentTime;
-            const osc = ac.createOscillator();
-            const gain = ac.createGain();
-            osc.type = "sine";
-            osc.frequency.setValueAtTime(520, now);
-            osc.frequency.exponentialRampToValueAtTime(780, now + 0.14);
-            osc.frequency.exponentialRampToValueAtTime(440, now + 0.35);
-            gain.gain.setValueAtTime(0.001, now);
-            gain.gain.exponentialRampToValueAtTime(0.14, now + 0.06);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
-            osc.connect(gain); gain.connect(ac.destination);
-            osc.start(now); osc.stop(now + 0.4);
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = "sine";
+            o.frequency.setValueAtTime(520, now);
+            o.frequency.exponentialRampToValueAtTime(790, now + 0.14);
+            o.frequency.exponentialRampToValueAtTime(440, now + 0.35);
+            g.gain.setValueAtTime(0.001, now);
+            g.gain.exponentialRampToValueAtTime(0.14, now + 0.06);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+            o.connect(g); g.connect(ac.destination);
+            o.start(now); o.stop(now + 0.4);
         } catch (e) {}
     }
 
     // ==========================================
-    // کاراکتر کارتونی افسر نظامی (SVG پویا)
+    // آواتار کارتونی ناخدا و افسر
     // ==========================================
+    function getCaptainSvg(seed = 0) {
+        const beardColors = ["#3d2b1f", "#2b2d42", "#6c757d"];
+        const beard = beardColors[seed % beardColors.length];
+        return `
+        <svg viewBox="0 0 84 84" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+            <rect width="84" height="84" fill="#dbeafe"/>
+            <!-- یونیفرم سفید ناخدا با سردوشی طلایی -->
+            <path d="M10,84 L18,62 L66,62 L74,84 Z" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+            <polygon points="36,62 48,62 42,76" fill="#1e3a8a"/>
+            <rect x="16" y="61" width="14" height="5" rx="2" fill="#f59e0b"/>
+            <rect x="54" y="61" width="14" height="5" rx="2" fill="#f59e0b"/>
+            <!-- سر و ریش ناخدا -->
+            <rect x="36" y="55" width="12" height="9" fill="#f1c27d"/>
+            <rect x="27" y="28" width="30" height="33" rx="13" fill="#f1c27d"/>
+            <circle cx="26" cy="44" r="4" fill="#f1c27d"/>
+            <circle cx="58" cy="44" r="4" fill="#f1c27d"/>
+            <!-- چشم‌ها و ابرو -->
+            <circle cx="35" cy="42" r="2.7" fill="#111"/>
+            <circle cx="49" cy="42" r="2.7" fill="#111"/>
+            <path d="M31,37 Q35,35 39,37" stroke="${beard}" stroke-width="2.5" fill="none"/>
+            <path d="M45,37 Q49,35 53,37" stroke="${beard}" stroke-width="2.5" fill="none"/>
+            <!-- ریش پرپشت و لبخند -->
+            <path d="M26,48 Q42,68 58,48 L56,59 Q42,71 28,59 Z" fill="${beard}"/>
+            <path d="M36,53 Q42,57 48,53" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <!-- کلاه کاپیتانی -->
+            <path d="M19,29 L24,11 Q42,7 60,11 L65,29 Z" fill="#0f172a"/>
+            <rect x="23" y="25" width="38" height="5" fill="#f59e0b"/>
+            <path d="M20,30 Q42,36 64,30 L59,34 Q42,38 25,34 Z" fill="#020617"/>
+            <circle cx="42" cy="18" r="4.5" fill="#fbbf24"/>
+        </svg>`;
+    }
+
     function generateOfficer() {
-        const r = RANKS[Math.floor(Math.random() * RANKS.length)];
+        const r = state.stage === 10 ? "دریادار کل" : RANKS[Math.floor(Math.random() * RANKS.length)];
         const f = FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)];
         const l = LAST_NAMES[Math.floor(Math.random() * LAST_NAMES.length)];
         const s = SUFFIXES[Math.floor(Math.random() * SUFFIXES.length)];
@@ -709,26 +859,20 @@
             : `<path d="M35,54 Q42,57 49,54" stroke="${look.hair}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
 
         return `
-        <svg viewBox="0 0 84 84" width="84" height="84" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 84 84" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
             <rect width="84" height="84" fill="#cfe2ff"/>
-            <!-- یونیفرم نظامی سرمه‌ای با سردوشی طلایی -->
             <path d="M12,84 L18,64 L66,64 L72,84 Z" fill="#1b263b"/>
             <polygon points="34,64 50,64 42,77" fill="#ffffff"/>
             <polygon points="40,66 44,66 43,76 41,76" fill="#d90429"/>
             <rect x="16" y="63" width="14" height="5" rx="2" fill="#ffb703"/>
             <rect x="54" y="63" width="14" height="5" rx="2" fill="#ffb703"/>
-            <!-- گردن و صورت -->
             <rect x="36" y="57" width="12" height="9" fill="${look.skin}"/>
             <rect x="27" y="29" width="30" height="33" rx="13" fill="${look.skin}"/>
-            <!-- گوش‌ها -->
             <circle cx="26" cy="46" r="4" fill="${look.skin}"/>
             <circle cx="58" cy="46" r="4" fill="${look.skin}"/>
-            <!-- چشم‌ها / عینک / چشم‌بند -->
             ${eyesHtml}
-            <!-- سبیل و ریش -->
             ${beardHtml}
             <path d="M37,59 Q42,62 47,59" stroke="#9e2a2b" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <!-- کلاه نظامی افسر نیروی دریایی -->
             <path d="M21,31 L25,13 Q42,9 59,13 L63,31 Z" fill="#ffffff" stroke="#1b263b" stroke-width="2"/>
             <rect x="24" y="27" width="36" height="6" fill="#1b263b"/>
             <path d="M22,33 Q42,38 62,33 L58,36 Q42,40 26,36 Z" fill="#0d1b2a"/>
@@ -737,57 +881,91 @@
     }
 
     // ==========================================
-    // هندسه کانال تنگه و مسیر امن مین‌ها
+    // هندسه تنگه و مین‌ها و ترافیک
     // ==========================================
+    function getStageConfig() {
+        return STAGES[Math.min(STAGES.length - 1, state.stage - 1)];
+    }
+
     function getChannelBounds(y) {
-        if (y > 1600 || y < -100) {
-            return { left: 40, right: WORLD_WIDTH - 40 };
-        }
+        if (y > 1600 || y < -100) return { left: 40, right: WORLD_WIDTH - 40 };
         const t = Math.sin(((1600 - y) / 1700) * Math.PI);
         const margin = 40 + t * 145;
         return { left: margin, right: WORLD_WIDTH - margin };
     }
 
-    // مرکز مسیر امن مارپیچ داخل تنگه (بین y=1150 و y=180)
     function getSafeCorridorCenter(y) {
-        return WORLD_WIDTH / 2 + Math.sin((1150 - y) * 0.009) * 115;
+        const freq = 0.0085 + (state.stage - 1) * 0.0005;
+        return WORLD_WIDTH / 2 + Math.sin((1150 - y) * freq) * 115;
     }
 
     function getSafeCorridorHalfWidth() {
-        // در مراحل بالاتر کمی باریک‌تر می‌شود
-        return Math.max(66, 92 - (state.stage - 1) * 5);
+        const base = Math.max(62, 92 - (state.stage - 1) * 3.5);
+        return base + state.upgrades.radar * 12;
     }
 
-    function generateMines() {
+    function generateMinesAndTraffic() {
+        const cfg = getStageConfig();
         seaMines = [];
         const halfSafe = getSafeCorridorHalfWidth();
-        const mineCount = 28 + (state.stage - 1) * 6;
 
-        for (let i = 0; i < mineCount; i++) {
+        for (let i = 0; i < cfg.mines; i++) {
             const y = STRAIT_EXIT_Y + 40 + Math.random() * (CHECKPOINT_Y - STRAIT_EXIT_Y - 120);
             const bounds = getChannelBounds(y);
             const safeX = getSafeCorridorCenter(y);
-
-            // انتخاب طرف چپ یا راست مسیر امن
             const goLeft = Math.random() < 0.5;
             let x;
             if (goLeft) {
-                const maxLeft = safeX - halfSafe - 24;
-                const minLeft = bounds.left + 26;
-                if (maxLeft <= minLeft) continue;
-                x = minLeft + Math.random() * (maxLeft - minLeft);
+                const maxL = safeX - halfSafe - 24, minL = bounds.left + 26;
+                if (maxL <= minL) continue;
+                x = minL + Math.random() * (maxL - minL);
             } else {
-                const minRight = safeX + halfSafe + 24;
-                const maxRight = bounds.right - 26;
-                if (maxRight <= minRight) continue;
-                x = minRight + Math.random() * (maxRight - minRight);
+                const minR = safeX + halfSafe + 24, maxR = bounds.right - 26;
+                if (maxR <= minR) continue;
+                x = minR + Math.random() * (maxR - minR);
             }
             seaMines.push({ x, y, hit: false, bobPhase: Math.random() * Math.PI * 2 });
+        }
+
+        // کشتی‌های متحرک ترافیک دریایی در مسیر آزاد
+        trafficShips = [];
+        const colors = ["#457b9d", "#264653", "#6d597a", "#8d99ae"];
+        for (let i = 0; i < cfg.traffic; i++) {
+            const goingDown = i % 2 === 0;
+            const laneX = goingDown ? (220 + (i * 110) % 200) : (560 + (i * 95) % 180);
+            const yPos = 1450 + i * 320;
+            trafficShips.push({
+                x: laneX,
+                y: yPos,
+                vy: goingDown ? 55 : -50,
+                angle: goingDown ? Math.PI / 2 : -Math.PI / 2,
+                color: colors[i % colors.length],
+                hitCooldown: 0
+            });
+        }
+
+        // باران و مه برای مراحل خاص
+        rainDrops = [];
+        if (cfg.weather === "storm" || cfg.weather === "lightning") {
+            for (let i = 0; i < 85; i++) {
+                rainDrops.push({ x: Math.random() * 1200, y: Math.random() * 900, len: 12 + Math.random() * 14 });
+            }
+        }
+        fogClouds = [];
+        if (cfg.weather === "fog") {
+            for (let i = 0; i < 16; i++) {
+                fogClouds.push({
+                    x: 80 + Math.random() * 740,
+                    y: PORT_Y + Math.random() * (START_Y - PORT_Y),
+                    r: 90 + Math.random() * 90,
+                    vx: (Math.random() - 0.5) * 20
+                });
+            }
         }
     }
 
     // ==========================================
-    // مدیریت HUD و مودال
+    // HUD و مودال
     // ==========================================
     function clampStats() {
         state.fuel = Math.max(0, Math.min(100, Math.round(state.fuel)));
@@ -798,7 +976,9 @@
 
     function updateHUD() {
         clampStats();
-        document.getElementById("hud-stage").innerText = `مرحله ${state.stage}`;
+        document.getElementById("hud-captain-name").innerText = state.captainName;
+        document.getElementById("hud-captain-avatar").innerHTML = getCaptainSvg(state.captainSeed);
+        document.getElementById("hud-stage").innerText = `مرحله ${state.stage} از ۱۰`;
         document.getElementById("hud-money").innerText = `$${state.money.toLocaleString()}`;
         document.getElementById("hud-fuel").innerText = `${state.fuel}%`;
         document.getElementById("hud-morale").innerText = `${state.morale}%`;
@@ -838,13 +1018,47 @@
     }
 
     // ==========================================
-    // شروع مرحله و انتخاب قرارداد بار
+    // صفحه معرفی ناخدا (ابتدای بازی)
+    // ==========================================
+    function showCaptainIntro() {
+        state.phase = "INTRO";
+        updateHUD();
+        showModal(`
+            <div class="modal-title">⚓ تنگه من — کمپین ۱۰ مرحله‌ای خلیج فارس</div>
+            <div class="character-card">
+                <div class="avatar-box">${getCaptainSvg(state.captainSeed)}</div>
+                <div>
+                    <div style="font-size:15px; font-weight:bold; color:#0f172a;">${state.captainName}</div>
+                    <div style="font-size:12.5px; color:#475569; margin-top:4px; line-height:1.6;">
+                        فرمانده کهنه‌کار کشتی باری! آماده هستید در ۱۰ مرحله متنوع با طوفان، شب تاریک، ترافیک، دزدان دریایی و بازرسی ناوگان تنگه هرمز روبرو شوید؟
+                    </div>
+                    <button class="btn btn-secondary btn-small" onclick="randomizeCaptain()">🎲 تغییر نام و چهره ناخدا</button>
+                </div>
+            </div>
+            <div class="modal-desc" style="margin-bottom:10px;">
+                ⌨️ <b>حرکت:</b> W A S D یا فلش‌ها (یا دکمه‌های لمسی پایین صفحه)<br>
+                📢 <b>بوق کشتی:</b> Space | 🖱️ <b>انتخاب‌ها:</b> موس
+            </div>
+            <button class="btn btn-accent" onclick="showContractModal()">🚀 بریم سر قرارداد مرحله اول!</button>
+        `);
+    }
+
+    function randomizeCaptain() {
+        state.captainSeed = (state.captainSeed + 1) % 3;
+        const idx = Math.floor(Math.random() * CAPTAIN_NAMES.length);
+        state.captainName = CAPTAIN_NAMES[idx];
+        showCaptainIntro();
+    }
+
+    // ==========================================
+    // انتخاب قرارداد و فروشگاه ارتقای کشتی
     // ==========================================
     function showContractModal() {
         state.phase = "CONTRACT";
         updateHUD();
+        const cfg = getStageConfig();
+        const bonusMult = 1 + (state.stage - 1) * 0.25;
 
-        const bonusMult = 1 + (state.stage - 1) * 0.2;
         const optionsHtml = Object.entries(CARGO_CONTRACTS).map(([key, c]) => {
             const reward = Math.round(c.rewardUsd * bonusMult);
             const toll = Math.round(c.tollUsd * bonusMult);
@@ -853,7 +1067,7 @@
                 <input type="radio" name="contract" value="${key}" ${state.cargoKey === key ? "checked" : ""} onchange="state.cargoKey='${key}'">
                 <div>
                     <div><b>${c.name}</b></div>
-                    <div style="font-size:12px; color:#475569;">
+                    <div style="font-size:11.5px; color:#475569;">
                         💰 پاداش تحویل سالم: <b style="color:#1b5e20;">$${reward.toLocaleString()}</b> |
                         🚧 عوارض پایه تنگه: <b>$${toll.toLocaleString()}</b>
                     </div>
@@ -861,22 +1075,58 @@
             </label>`;
         }).join("");
 
+        const upgradesHtml = state.stage > 1 ? `
+            <div style="font-weight:bold; font-size:13.5px; margin-top:10px; color:#0f172a;">🛠️ ارتقای کشتی در اسکله (اختیاری):</div>
+            <div class="upgrade-grid">
+                ${renderUpgradeCard("armor", "🛡️ زره بدنه", "کاهش خسارت مین و موج", 35000)}
+                ${renderUpgradeCard("engine", "⚙️ موتور توربو", "کاهش مصرف سوخت + سرعت", 30000)}
+                ${renderUpgradeCard("radar", "📡 رادار هرمز", "عریض‌تر شدن مسیر امن مین", 30000)}
+                ${renderUpgradeCard("cabin", "🍲 رفاه خدمه", "شروع مرحله با روحیه بیشتر", 25000)}
+            </div>
+        ` : "";
+
         showModal(`
-            <div class="modal-title">🚢 آغاز مرحله ${state.stage} | انتخاب محموله سفر</div>
-            <div class="modal-desc">
-                سرمایه فعلی شما: <b style="color:#0d47a1;">$${state.money.toLocaleString()}</b><br>
-                در پایان این سفر، بر اساس <b>درصد سلامت بار</b> هنگام رسیدن به بندر مقصد پول دریافت می‌کنید. محموله خود را انتخاب کنید:
+            <div class="modal-title">${cfg.title}</div>
+            <div class="stage-story-box">${cfg.story}</div>
+            <div style="font-size:13px; margin-bottom:8px;">
+                سرمایه فعلی: <b style="color:#0d47a1;">$${state.money.toLocaleString()}</b> | انتخاب محموله:
             </div>
             <div class="option-list">${optionsHtml}</div>
-            <button class="btn btn-accent" onclick="beginVoyage()">⚓ بارگیری و حرکت به سمت تنگه هرمز!</button>
-            ${state.stage > 1 ? `<button class="btn btn-secondary" onclick="fullReset()">🔄 شروع کامل از مرحله ۱</button>` : ""}
+            ${upgradesHtml}
+            <button class="btn btn-accent" onclick="beginVoyage()">⚓ حرکت به سمت دریا!</button>
+            ${state.stage > 1 ? `<button class="btn btn-secondary" onclick="fullReset()">🔄 شروع مجدد از مرحله ۱</button>` : ""}
         `);
+    }
+
+    function renderUpgradeCard(key, title, desc, baseCost) {
+        const lvl = state.upgrades[key];
+        const cost = baseCost * (lvl + 1);
+        const maxed = lvl >= 3;
+        return `
+        <div class="upgrade-card">
+            <div>
+                <b>${title}</b> (سطح ${lvl}/3)<br>
+                <span style="color:#64748b;">${desc}</span>
+            </div>
+            <button class="btn btn-small ${maxed ? "btn-secondary" : "btn-accent"}"
+                ${maxed || state.money < cost ? "disabled style='opacity:0.55;cursor:not-allowed;'" : ""}
+                onclick="buyUpgrade('${key}', ${cost})">
+                ${maxed ? "✅ تکمیل" : `ارتقا ($${cost.toLocaleString()})`}
+            </button>
+        </div>`;
+    }
+
+    function buyUpgrade(key, cost) {
+        if (state.money < cost || state.upgrades[key] >= 3) return;
+        state.money -= cost;
+        state.upgrades[key] += 1;
+        showContractModal();
     }
 
     function beginVoyage() {
         state.fuel = 100;
         state.cargoHealth = 100;
-        state.morale = Math.max(70, state.morale);
+        state.morale = Math.min(100, Math.max(70 + state.upgrades.cabin * 8, state.morale));
         state.triggeredEncounters = [];
         state.checkpointOpen = false;
         state.inspectionStep = 1;
@@ -889,17 +1139,21 @@
 
         patrolBoat.active = false;
         smugglerBoat.active = false;
+        smugglerBoat.leaving = false;
         dolphins = [];
         droneObj.active = false;
-        rocketWave.active = false;
+        oceanWave.active = false;
         catRaft.active = false;
+        crateObj.active = false;
+        heliObj.active = false;
+        pirateSkiffs = [];
         activeVisual = null;
 
-        generateMines();
+        generateMinesAndTraffic();
         closeModal();
         updateHUD();
         state.phase = "SAILING";
-        setBanner("🧭 به سمت شمال حرکت کنید! رویدادهای مسیر در راه هستند...");
+        setBanner(`🧭 ${getStageConfig().title} — به سمت شمال حرکت کنید!`);
     }
 
     function fullReset() {
@@ -907,172 +1161,208 @@
         state.money = 100000;
         state.morale = 85;
         state.hasCat = false;
-        showContractModal();
+        state.upgrades = { armor: 0, engine: 0, radar: 0, cabin: 0 };
+        showCaptainIntro();
     }
 
     // ==========================================
-    // رویدادهای دیداری وسط مسیر
+    // رویدادهای متنوع هر مرحله
     // ==========================================
     function checkEncounters() {
-        const milestones = [
-            { y: 3000, id: "cat_or_fish" },
-            { y: 2600, id: "dolphins" },
-            { y: 2200, id: "smuggler" },
-            { y: 1850, id: "drone" },
-            { y: 1550, id: "wave" }
-        ];
+        const cfg = getStageConfig();
+        const ys = cfg.encounters.length === 4 ? [3050, 2600, 2100, 1650] : [2950, 2350, 1750];
 
-        for (const m of milestones) {
-            if (player.y <= m.y && !state.triggeredEncounters.includes(m.id)) {
-                state.triggeredEncounters.push(m.id);
-                startVisualEncounter(m.id);
+        for (let i = 0; i < cfg.encounters.length; i++) {
+            const id = cfg.encounters[i];
+            if (player.y <= ys[i] && !state.triggeredEncounters.includes(id)) {
+                state.triggeredEncounters.push(id);
+                startEncounter(id);
                 return;
             }
         }
     }
 
-    function startVisualEncounter(id) {
+    function startEncounter(id) {
         keys = {};
-        if (id === "cat_or_fish" && state.hasCat) {
-            // اگر قبلاً گربه را گرفته، این بار قایق ماهیگیری بیاد
+        if (id === "cat" && state.hasCat) id = "fishing";
+
+        if (id === "fishing") {
             triggerSimpleModal({
                 title: "🚤 درخواست کمک لنج ماهیگیری",
-                desc: "یک لنج ماهیگیری وسط آب سوخت تمام کرده و کاپیتانش علامت می‌دهد. گربه شما هم با کنجکاوی نگاهشان می‌کند!",
+                desc: "یک لنج ماهیگیری وسط آب سوخت تمام کرده و ناخدایش علامت می‌دهد. کمکش می‌کنید؟",
                 choices: [
-                    { text: "به آن‌ها سوخت بدهیم", effect: "⛽ -12% سوخت | 😊 +15% روحیه | 💵 +$8,000 تشکر", fn: () => { state.fuel -= 12; state.morale += 15; state.money += 8000; } },
+                    { text: "به آن‌ها سوخت بدهیم", effect: "⛽ -12% سوخت | 😊 +15% روحیه | 💵 +$10,000 تشکر", fn: () => { state.fuel -= 12; state.morale += 15; state.money += 10000; } },
                     { text: "عجله داریم، عبور کنیم", effect: "😊 -8% روحیه خدمه", fn: () => { state.morale -= 8; } }
                 ]
             });
             return;
         }
+        if (id === "icecream") {
+            triggerSimpleModal({
+                title: "🍧 قایق نوشیدنی و فالوده خنک وسط گرما!",
+                desc: "تو این گرمای طاقت‌فرسای خلیج، یک قایق یخچال‌دار کنار کشتی آمده و بستنی و شربت لیمو می‌فروشد!",
+                choices: [
+                    { text: "برای کل خدمه نوشیدنی خنک بخریم ($5,000)", effect: "💵 -$5,000 | 😊 +22% روحیه خدمه!", fn: () => { state.money -= 5000; state.morale += 22; } },
+                    { text: "فقط یک فالوده برای گربه و ناخدا ($1,000)", effect: "💵 -$1,000 | 😊 +6% روحیه", fn: () => { state.money -= 1000; state.morale += 6; } },
+                    { text: "لازم نیست، به حرکت ادامه می‌دهیم", effect: "😊 -8% روحیه از گرما", fn: () => { state.morale -= 8; } }
+                ]
+            });
+            return;
+        }
+        if (id === "admiral") {
+            triggerSimpleModal({
+                title: "🎖️ پیام رادیویی دریادار کل ناوگان!",
+                desc: "«ناخدای عزیز! گزارش ماموریت‌های موفق قبلی شما به دست ما رسیده. در مرحله دهم یک اسکورت افتخاری و جایزه برایتان در نظر گرفته‌ایم!»",
+                choices: [
+                    { text: "با افتخار بوق سلام بزنیم! 📢", effect: "😊 +20% روحیه | 💵 +$25,000 پاداش تشویقی", fn: () => { playHorn(); state.morale += 20; state.money += 25000; } }
+                ]
+            });
+            return;
+        }
 
+        // رویدادهای با انیمیشن دیداری روی بوم
         state.phase = "VISUAL_WAIT";
 
-        if (id === "cat_or_fish") {
+        if (id === "cat") {
             catRaft = { active: true, x: player.x + 85, y: player.y - 110 };
             activeVisual = { type: "cat", timer: 1.5 };
             setBanner("🐱 نگاه کنید! یک گربه روی تخته چوب وسط دریا میو میو می‌کند...");
             playMeow();
         } else if (id === "dolphins") {
             dolphins = [
-                { x: player.x - 65, y: player.y + 40, side: -1, phase: 0 },
-                { x: player.x + 65, y: player.y + 70, side: 1, phase: 1.8 },
-                { x: player.x - 95, y: player.y + 90, side: -1, phase: 3.1 }
+                { x: player.x - 65, y: player.y + 40, phase: 0 },
+                { x: player.x + 65, y: player.y + 70, phase: 1.8 },
+                { x: player.x - 95, y: player.y + 90, phase: 3.1 }
             ];
-            activeVisual = { type: "dolphins", timer: 2.2 };
-            setBanner("🐬 دلفین‌ها کنار کشتی آمدند و در حال پرش هستند!");
+            activeVisual = { type: "dolphins", timer: 2.1 };
+            setBanner(getStageConfig().weather === "night" ? "🐬 دلفین‌های شب‌تاب کنار کشتی می‌درخشند!" : "🐬 دلفین‌ها کنار کشتی آمدند!");
         } else if (id === "smuggler") {
-            smugglerBoat = { active: true, x: player.x - 280, y: player.y - 120, angle: 0, leaving: false };
-            activeVisual = { type: "smuggler", timer: 2.3 };
-            setBanner("🚤 یک قایق تندرو ناشناس دارد به پهلوی کشتی نزدیک می‌شود...");
+            smugglerBoat = { active: true, x: player.x - 270, y: player.y - 120, angle: 0, leaving: false, vx: 0, vy: 0 };
+            activeVisual = { type: "smuggler", timer: 2.2 };
+            setBanner("🚤 یک قایق تندرو ناشناس دارد کنار کشتی می‌آید...");
         } else if (id === "drone") {
-            droneObj = { active: true, x: player.x - 260, y: player.y - 110, prop: 0 };
-            activeVisual = { type: "drone", timer: 2.1 };
-            setBanner("🛸 یک پهپاد در آسمان بالای سر کشتی در حال پرواز است!");
+            droneObj = { active: true, x: player.x - 250, y: player.y - 100, prop: 0 };
+            activeVisual = { type: "drone", timer: 2.0 };
+            setBanner("🛸 پهپاد گشتی بالای سر کشتی در حال اسکن است!");
         } else if (id === "wave") {
-            rocketWave = { active: true, x: player.x + 280, y: player.y - 260, vx: -260, vy: 190 };
-            activeVisual = { type: "wave", timer: 1.4 };
-            setBanner("🚨 هشدار! یک موج عظیم مثل موشک به سمت کشتی می‌آید!");
+            oceanWave = { active: true, x: player.x + 260, y: player.y - 220, vx: -150, vy: 115, phase: 0 };
+            activeVisual = { type: "wave", timer: 1.8 };
+            setBanner("🌊 هشدار! یک موج عظیم دریایی دارد به سمت کشتی می‌غلتد!");
+        } else if (id === "cargo_crate") {
+            crateObj = { active: true, x: player.x - 70, y: player.y - 120 };
+            activeVisual = { type: "cargo_crate", timer: 1.4 };
+            setBanner("📦 یک کانتینر شناور رها شده روی آب دیده می‌شود!");
+        } else if (id === "news_heli") {
+            heliObj = { active: true, x: player.x + 250, y: player.y - 130, rotor: 0 };
+            activeVisual = { type: "news_heli", timer: 2.0 };
+            setBanner("🚁 بالگرد خبری در حال فیلم‌برداری از کشتی شماست!");
+        } else if (id === "pirate") {
+            pirateSkiffs = [
+                { x: player.x - 260, y: player.y + 40, angle: 0 },
+                { x: player.x + 260, y: player.y + 60, angle: Math.PI }
+            ];
+            activeVisual = { type: "pirate", timer: 2.0 };
+            setBanner("🏴‍☠️ هشدار! قایق‌های مزاحم به سمت کشتی نزدیک می‌شوند!");
         }
     }
 
     function openVisualModal(type) {
+        const armorSave = 1 - state.upgrades.armor * 0.22;
+
         if (type === "cat") {
             triggerSimpleModal({
                 title: "🐱 گربه سرگردان روی دریا!",
-                desc: "یک گربه نارنجی بامزه روی تخته چوب گیر افتاده و با چشمان مظلوم نگاهتان می‌کند. او را به کشتی می‌آورید؟",
+                desc: "یک گربه نارنجی بامزه روی تخته چوب گیر افتاده و میو میو می‌کند. او را به عرشه می‌آورید؟",
                 choices: [
-                    {
-                        text: "بله! گربه را سوار کشتی کنیم (اضافه شدن عکس گربه به بالای صفحه)",
-                        effect: "🐱 گربه ناخدا همراه شما می‌شود | 😊 +15% روحیه | ⛽ -2% سوخت توقف",
-                        fn: () => { state.hasCat = true; state.morale += 15; state.fuel -= 2; playMeow(); }
-                    },
-                    {
-                        text: "نه، جایش روی کشتی امن نیست",
-                        effect: "😊 -10% روحیه ملوان‌ها",
-                        fn: () => { state.morale -= 10; }
-                    }
+                    { text: "بله! گربه ناخدا بشود (اضافه شدن به بالای صفحه)", effect: "🐱 همراهی همیشگی تا مرحله ۱۰ | 😊 +15% روحیه", fn: () => { state.hasCat = true; state.morale += 15; playMeow(); } },
+                    { text: "نه، جایش روی کشتی نیست", effect: "😊 -10% روحیه خدمه", fn: () => { state.morale -= 10; } }
                 ],
                 onDone: () => { catRaft.active = false; }
             });
         } else if (type === "dolphins") {
             triggerSimpleModal({
                 title: "🐬 رقص دلفین‌ها کنار کشتی!",
-                desc: "گله دلفین‌ها با سرعت همپای کشتی شما شنا می‌کنند و می‌پرند. چکار کنیم کاپیتان؟",
+                desc: "دلفین‌ها با هیجان کنار بدنه شنا می‌کنند. چکار کنیم کاپیتان؟",
                 choices: [
-                    {
-                        text: "سرعت را کم کنیم و با دلفین‌ها عکس یادگاری بگیریم 📸",
-                        effect: "😊 +18% روحیه خدمه | ⛽ -4% سوخت",
-                        fn: () => { state.morale += 18; state.fuel -= 4; }
-                    },
-                    {
-                        text: "از آشپزخانه به آن‌ها ماهی بدهیم ($3,000)",
-                        effect: "💵 -$3,000 | 😊 +25% روحیه",
-                        fn: () => { state.money -= 3000; state.morale += 25; }
-                    },
-                    {
-                        text: "بوق بزنیم و مستقیم مسیر را ادامه دهیم",
-                        effect: "بدون تغییر مصرف",
-                        fn: () => { playHorn(); }
-                    }
+                    { text: "سرعت را کم کنیم و عکس یادگاری بگیریم 📸", effect: "😊 +18% روحیه | ⛽ -3% سوخت", fn: () => { state.morale += 18; state.fuel -= 3; } },
+                    { text: "برایشان ماهی بریزیم ($3,000)", effect: "💵 -$3,000 | 😊 +25% روحیه", fn: () => { state.money -= 3000; state.morale += 25; } },
+                    { text: "بوق خوشامد بزنیم و عبور کنیم", effect: "بدون مصرف سوخت", fn: () => { playHorn(); } }
                 ],
                 onDone: () => { dolphins = []; }
             });
         } else if (type === "smuggler") {
             triggerSimpleModal({
                 title: "🛢️ قایق فروشنده گازوئیل ارزان کنار شماست!",
-                desc: "قایق تندرو دقیقاً پهلوی شما ایستاده است: «آقا گازوئیل سوپر ارزون می‌خوای؟ ۳۵٪ باکت رو با ۱۲,۰۰۰ دلار پر می‌کنم!»",
+                desc: "کاپیتان قایق کنار دستتان داد می‌زند: «۳۵٪ باکت رو با ۱۲,۰۰۰ دلار پر می‌کنم! می‌خوای یا برم پشت سرت؟»",
                 choices: [
-                    {
-                        text: "بخر! سوخت لازم داریم ($12,000)",
-                        effect: "💵 -$12,000 | ⛽ +35% سوخت | 📦 -4% سلامت موتور به خاطر ناخالصی",
-                        fn: () => { state.money -= 12000; state.fuel += 35; state.cargoHealth -= 4; }
-                    },
-                    {
-                        text: "نه ممنون، سوخت خودمون کافیه",
-                        effect: "😊 +5% روحیه بابت احتیاط",
-                        fn: () => { state.morale += 5; }
-                    }
+                    { text: "بخر! سوخت لازم داریم ($12,000)", effect: "💵 -$12,000 | ⛽ +35% سوخت | 📦 -3% سلامت موتور", fn: () => { state.money -= 12000; state.fuel += 35; state.cargoHealth -= 3; } },
+                    { text: "نه ممنون، رد شو!", effect: "😊 +5% روحیه", fn: () => { state.morale += 5; } }
                 ],
-                onDone: () => { smugglerBoat.leaving = true; }
+                onDone: () => {
+                    // قایق رو به سمت عقب/پشت سر ما می‌چرخد و دور می‌شود (نه دنده عقب!)
+                    smugglerBoat.leaving = true;
+                    smugglerBoat.vx = -110;
+                    smugglerBoat.vy = 190;
+                    smugglerBoat.angle = Math.atan2(smugglerBoat.vy, smugglerBoat.vx);
+                }
             });
         } else if (type === "drone") {
             triggerSimpleModal({
                 title: "🛸 پهپاد گشتی بالای سر شماست!",
-                desc: "پهپاد با دوربین روی کشتی زوم کرده و چراغش چشمک می‌زند.",
+                desc: "پهپاد با چراغ زرد در حال عکس‌برداری از عرشه است.",
                 choices: [
-                    {
-                        text: "دست تکان بدهیم و بوق سلام بزنیم",
-                        effect: "😊 +10% روحیه | ⛽ -2% سوخت",
-                        fn: () => { playHorn(); state.morale += 10; state.fuel -= 2; }
-                    },
-                    {
-                        text: "برزنت را روی بار بکشیم و بی‌سروصدا رد شویم",
-                        effect: "😊 -5% روحیه | 📦 -4% سلامت بار",
-                        fn: () => { state.morale -= 5; state.cargoHealth -= 4; }
-                    }
+                    { text: "دست تکان بدهیم و بوق بزنیم", effect: "😊 +10% روحیه | ⛽ -2% سوخت", fn: () => { playHorn(); state.morale += 10; state.fuel -= 2; } },
+                    { text: "برزنت روی بار بکشیم", effect: "😊 -5% روحیه | 📦 -3% سلامت بار", fn: () => { state.morale -= 5; state.cargoHealth -= 3; } }
                 ],
                 onDone: () => { droneObj.active = false; }
             });
         } else if (type === "wave") {
-            shakeTimer = 0.35;
+            shakeTimer = 0.4;
             playBoom();
+            const dmg1 = Math.round(10 * armorSave);
+            const dmg2 = Math.round(5 * armorSave);
             triggerSimpleModal({
-                title: "🌊 برخورد با موج موشکی!",
-                desc: "موج سنگین مثل موشک به بدنه کوبید و آب روی عرشه ریخت! چطور واکنش نشان می‌دهید؟",
+                title: "🌊 برخورد موج عظیم به بدنه!",
+                desc: "یک موج سنگین به کشتی کوبید و آب روی عرشه ریخت! واکنش شما چیست؟",
                 choices: [
-                    {
-                        text: "موتور را فول پاور کنیم تا تعادل برگردد",
-                        effect: "⛽ -12% سوخت | 📦 -6% سلامت بار",
-                        fn: () => { state.fuel -= 12; state.cargoHealth -= 6; }
-                    },
-                    {
-                        text: "ملوان‌ها سریع طناب‌های بار را محکم کنند",
-                        effect: "😊 -10% روحیه از خستگی | 📦 -3% سلامت بار",
-                        fn: () => { state.morale -= 10; state.cargoHealth -= 3; }
-                    }
+                    { text: "سریع موتور را فول پاور کنیم تا تعادل برگردد", effect: `⛽ -12% سوخت | 📦 -${dmg1}% سلامت بار`, fn: () => { state.fuel -= 12; state.cargoHealth -= dmg1; } },
+                    { text: "ملوان‌ها مهارهای بار را محکم ببندند", effect: `😊 -10% روحیه | 📦 -${dmg2}% سلامت بار`, fn: () => { state.morale -= 10; state.cargoHealth -= dmg2; } }
                 ],
-                onDone: () => { rocketWave.active = false; }
+                onDone: () => { oceanWave.active = false; }
+            });
+        } else if (type === "cargo_crate") {
+            triggerSimpleModal({
+                title: "📦 کانتینر رها شده روی آب!",
+                desc: "یک جعبه بزرگ ضدآب از کشتی دیگری افتاده است. بالاش می‌کشید؟",
+                choices: [
+                    { text: "بازش کنیم ببینیم چی توشه!", effect: "🎲 شانس پیدا کردن تجهیزات گران ($25,000) یا ماهی گندیده!", fn: () => {
+                        if (Math.random() < 0.65) { state.money += 25000; state.morale += 8; }
+                        else { state.morale -= 12; }
+                    }},
+                    { text: "شاید تله باشد، رهایش کنیم", effect: "بدون ریسک", fn: () => {} }
+                ],
+                onDone: () => { crateObj.active = false; }
+            });
+        } else if (type === "news_heli") {
+            triggerSimpleModal({
+                title: "🚁 پخش زنده تلویزیونی از کشتی شما!",
+                desc: "بالگرد شبکه دریایی بالای سرتان پرواز می‌کند و گزارشگر می‌خواهد با شما مصاحبه کند!",
+                choices: [
+                    { text: "با غرور از تنگه تعریف کنیم و بوق بزنیم", effect: "😊 +16% روحیه | 💵 +$12,000 اسپانسری!", fn: () => { playHorn(); state.morale += 16; state.money += 12000; } },
+                    { text: "درخواست عبور بی‌سروصدا بدهیم", effect: "⛽ +5% صرفه‌جویی مسیر", fn: () => { state.fuel += 5; } }
+                ],
+                onDone: () => { heliObj.active = false; }
+            });
+        } else if (type === "pirate") {
+            const dmg = Math.round(14 * armorSave);
+            triggerSimpleModal({
+                title: "🏴‍☠️ مزاحمت قایق‌های راهزن!",
+                desc: "دو قایق مشکوک مسیرتان را بسته‌اند و باجی برای عبور می‌خواهند!",
+                choices: [
+                    { text: "بوق ممتد بزنیم و با تمام سرعت فرار کنیم!", effect: `⛽ -16% سوخت | 📦 -${dmg}% احتمال برخورد جزئی`, fn: () => { playHorn(); state.fuel -= 16; state.cargoHealth -= dmg; } },
+                    { text: "پرداخت باج برای حفظ سلامت بار ($18,000)", effect: "💵 -$18,000 | 😊 -8% روحیه", fn: () => { state.money -= 18000; state.morale -= 8; } }
+                ],
+                onDone: () => { pirateSkiffs = []; }
             });
         }
     }
@@ -1086,12 +1376,7 @@
                 <span class="choice-effect">${c.effect}</span>
             </button>
         `).join("");
-
-        showModal(`
-            <div class="modal-title">${cfg.title}</div>
-            <div class="modal-desc">${cfg.desc}</div>
-            ${buttons}
-        `);
+        showModal(`<div class="modal-title">${cfg.title}</div><div class="modal-desc">${cfg.desc}</div>${buttons}`);
     }
 
     function resolveSimpleModal(idx) {
@@ -1107,15 +1392,15 @@
     }
 
     // ==========================================
-    // صف تنگه، قایق گشتی و بازرسی افسر کارتونی
+    // صف تنگه و بازرسی افسر ناوبان
     // ==========================================
     function arriveAtStraitQueue() {
         keys = {};
         player.vx = 0;
         player.vy = 0;
+        const [minQ, maxQ] = getStageConfig().queueRange;
+        const count = minQ + Math.floor(Math.random() * (maxQ - minQ + 1));
 
-        // ساخت صف تصادفی (۰ تا ۲ کشتی جلوی شما، بیشتر اوقات ۱ یا ۲ تا!)
-        const count = Math.random() < 0.2 ? 0 : (Math.random() < 0.55 ? 1 : 2);
         state.queueShips = [];
         for (let i = 0; i < count; i++) {
             state.queueShips.push({
@@ -1128,22 +1413,21 @@
 
         if (count === 0) {
             state.phase = "AT_CHECKPOINT";
-            setBanner("⚓ خوش‌شانس بودید! صف خلوت است و نوبت شماست.");
-            showRequestPatrolModal(1);
+            setBanner("⚓ صف خلوت است! درخواست عبور بدهید.");
+            showRequestPatrolModal();
         } else {
             state.phase = "QUEUE_WAIT";
-            state.queueTimer = 2.4;
-            setBanner(`⏳ در صف تنگه هرمز هستید (${count} کشتی جلوی شماست)...`);
+            state.queueTimer = 2.2;
+            setBanner(`⏳ در صف تنگه هستید (${count} کشتی جلوی شماست)...`);
         }
         updateHUD();
     }
 
-    function showRequestPatrolModal(turnNum) {
+    function showRequestPatrolModal() {
         showModal(`
-            <div class="modal-title">🚧 ایستگاه کنترل تنگه هرمز</div>
+            <div class="modal-title">🚧 ایستگاه کنترل تنگه هرمز (${getStageConfig().title})</div>
             <div class="modal-desc">
-                نوبت شما در صف رسید! شناورهای جلویی عبور کردند.<br>
-                برای اعزام قایق گشتی ناوگان و بازرسی، درخواست عبور را ارسال کنید.
+                نوبت شما در صف رسید! برای اعزام قایق گشتی ناوگان و دریافت مجوز عبور، درخواست خود را ارسال کنید.
             </div>
             <button class="btn btn-accent" onclick="requestPatrol()">📡 ارسال درخواست هماهنگی به ناوگان</button>
         `);
@@ -1155,7 +1439,7 @@
         patrolBoat.active = true;
         patrolBoat.x = getChannelBounds(1100).right - 35;
         patrolBoat.y = 1100;
-        setBanner("🚤 پیام تایید شد! قایق گشتی در حال حرکت به سمت شماست...");
+        setBanner("🚤 پیام دریافت شد! قایق گشتی ناوگان در حال نزدیک شدن است...");
     }
 
     function startInspection() {
@@ -1169,36 +1453,36 @@
     function renderInspectionStep() {
         const avatarHtml = getOfficerSvg(state.officerLook);
         const contract = CARGO_CONTRACTS[state.cargoKey];
-        const tollUsd = Math.round(contract.tollUsd * (1 + (state.stage - 1) * 0.2));
+        const tollUsd = Math.round(contract.tollUsd * (1 + (state.stage - 1) * 0.25));
 
         if (state.inspectionStep === 1) {
             showModal(`
                 <div class="modal-title">👮‍♂️ بازرسی ناوگان هرمز (مرحله ۱ از ۳)</div>
-                <div class="officer-profile">
-                    <div class="officer-avatar">${avatarHtml}</div>
-                    <div class="officer-speech">
+                <div class="character-card">
+                    <div class="avatar-box">${avatarHtml}</div>
+                    <div style="font-size:13px; line-height:1.6;">
                         <b>${state.officerName}</b><br>
-                        «خسته نباشی کاپیتان! قایق ما پهلو گرفت. مدارک و بار رو چک کنیم تا مجوز عبور از مسیر مین‌گذاری شده رو صادر کنم.»
+                        «خسته نباشی ${state.captainName}! قایق گشتی پهلو گرفت. مدارک بار رو بررسی کنیم تا مجوز عبور از بین مین‌ها رو بدم.»
                     </div>
                 </div>
-                <button class="btn btn-accent" onclick="nextInspectionStep(2)">سلام جناب افسر، بفرمایید ⬅️</button>
+                <button class="btn btn-accent" onclick="nextInspectionStep(2)">سلام جناب افسر، مدارک آماده است ⬅️</button>
             `);
         } else if (state.inspectionStep === 2) {
             showModal(`
                 <div class="modal-title">📦 تایید نوع محموله (مرحله ۲ از ۳)</div>
-                <div class="officer-profile">
-                    <div class="officer-avatar">${avatarHtml}</div>
-                    <div class="officer-speech">
-                        «خب کاپیتان، تو سیستم ما بار شما <b>${contract.name}</b> ثبت شده. درسته یا می‌خوای با یه شوخی کوچیک گزارشش کنیم؟»
+                <div class="character-card">
+                    <div class="avatar-box">${avatarHtml}</div>
+                    <div style="font-size:13px; line-height:1.6;">
+                        «محموله ثبت‌شده شما <b>${contract.name}</b> است. تایید می‌کنید؟»
                     </div>
                 </div>
                 <button class="btn btn-choice" onclick="nextInspectionStep(3)">
-                    بله جناب افسر، دقیقاً همین محموله است (تایید رسمی)
-                    <span class="choice-effect">عوارض استاندارد: $${tollUsd.toLocaleString()}</span>
+                    بله، دقیقاً همین محموله است (تایید رسمی)
+                    <span class="choice-effect">عوارض محاسبه‌شده: $${tollUsd.toLocaleString()}</span>
                 </button>
                 <button class="btn btn-choice" onclick="nextInspectionStep(3, true)">
-                    این‌ها فقط هندوانه و خربزه اعلاست قربان! (تخفیف شوخی)
-                    <span class="choice-effect">افسر می‌خندد: 😊 +5% روحیه | شانس ۱۰٪ تخفیف!</span>
+                    قربان این‌ها فقط صیفی‌جات و لیموعمانی است! (شوخی کاپیتان)
+                    <span class="choice-effect">😊 +5% روحیه و ۱۰٪ تخفیف عوارض!</span>
                 </button>
             `);
         } else if (state.inspectionStep === 3) {
@@ -1216,10 +1500,10 @@
 
             showModal(`
                 <div class="modal-title">💳 تسویه عوارض عبور (مرحله ۳ از ۳)</div>
-                <div class="officer-profile">
-                    <div class="officer-avatar">${avatarHtml}</div>
-                    <div class="officer-speech">
-                        «مبلغ عوارض شما <b>$${finalToll.toLocaleString()}</b> محاسبه شد. روش پرداخت رو انتخاب کن تا مهر عبور رو بزنم!»
+                <div class="character-card">
+                    <div class="avatar-box">${avatarHtml}</div>
+                    <div style="font-size:13px; line-height:1.6;">
+                        «عوارض این مرحله <b>$${finalToll.toLocaleString()}</b> شد. چطور حساب می‌کنید؟»
                     </div>
                 </div>
                 <div class="option-list">${optionsHtml}</div>
@@ -1229,13 +1513,8 @@
     }
 
     function nextInspectionStep(step, joked = false) {
-        if (joked) {
-            state.joked = true;
-            state.morale += 5;
-            updateHUD();
-        } else if (step === 2) {
-            state.joked = false;
-        }
+        if (joked) { state.joked = true; state.morale += 5; updateHUD(); }
+        else if (step === 2) { state.joked = false; }
         state.inspectionStep = step;
         renderInspectionStep();
     }
@@ -1249,16 +1528,16 @@
             state.finalCostText = `$${toll.toLocaleString()} دلار نقد`;
         } else if (state.selectedPayment === "btc") {
             state.money -= toll;
-            state.finalCostText = `${(toll / 90000).toFixed(4)} BTC (بیت‌کوین)`;
+            state.finalCostText = `${(toll / 90000).toFixed(4)} BTC`;
         } else if (state.selectedPayment === "saffron") {
-            const discounted = Math.round(toll * 0.8);
-            state.money -= discounted;
+            const disc = Math.round(toll * 0.8);
+            state.money -= disc;
             state.morale += 5;
-            state.finalCostText = `${Math.max(1, Math.ceil(toll / 3000))} کیلو زعفران ($${discounted.toLocaleString()})`;
+            state.finalCostText = `تهاتر با زعفران ($${disc.toLocaleString()})`;
         } else if (state.selectedPayment === "pos") {
-            const withFee = Math.round(toll * 1.03);
-            state.money -= withFee;
-            state.finalCostText = `$${withFee.toLocaleString()} با کارت‌خوان سیار`;
+            const fee = Math.round(toll * 1.03);
+            state.money -= fee;
+            state.finalCostText = `$${fee.toLocaleString()} با کارت‌خوان سیار`;
         } else if (state.selectedPayment === "cleaning") {
             state.morale -= 18;
             state.finalCostText = "کارواش کامل قایق تندرو توسط ملوانان";
@@ -1266,7 +1545,7 @@
             const half = Math.round(toll * 0.5);
             state.money -= half;
             state.morale += 14;
-            state.finalCostText = `موسیقی سنتی روی عرشه + $${half.toLocaleString()}`;
+            state.finalCostText = `تکنوازی سنتی + $${half.toLocaleString()}`;
         }
 
         updateHUD();
@@ -1276,15 +1555,15 @@
             <div class="modal-title" style="color:#1b5e20;">🟢 مجوز عبور صادر شد!</div>
             <div class="permit-box">
                 <div class="permit-header">مجوز رسمی تنگه هرمز | شناسه: ${permitId}</div>
-                <b>محموله:</b> ${contract.name}<br>
+                <b>کاپیتان:</b> ${state.captainName} | <b>محموله:</b> ${contract.name}<br>
                 <b>تسویه عوارض:</b> ${state.finalCostText}<br>
-                <i>«مسیر امن با بویه‌های سبز مشخص شده است. مراقب مین‌های چپ و راست باشید!»</i>
+                <i>«داخل مسیر سبز بین بویه‌ها برانید تا به مین‌های چپ و راست نخورید!»</i>
                 <div class="stamp-row">
                     <div class="stamp">ناوگان هفتم ساحلی<br>★ تایید شد ★<br>کنترل هرمز</div>
                     <div class="signature">امضا: ${state.officerName}</div>
                 </div>
             </div>
-            <button class="btn btn-accent" onclick="allowStraitPassage()">🚢 حرکت و ورود به مسیر مین‌گذاری تنگه!</button>
+            <button class="btn btn-accent" onclick="allowStraitPassage()">🚢 حرکت و ورود به تنگه!</button>
         `);
     }
 
@@ -1296,39 +1575,55 @@
     }
 
     // ==========================================
-    // پایان مرحله (بندر مقصد) و محاسبه پول بر اساس سلامت بار
+    // رسیدن به بندر مقصد (پایان هر مرحله و پایان ۱۰ مرحله)
     // ==========================================
     function arriveAtPort() {
         state.phase = "STAGE_CLEAR";
         keys = {};
         setBanner("🏁 به بندر مقصد رسیدید!");
-
-        if (typeof confetti === "function") {
-            confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
-        }
+        if (typeof confetti === "function") confetti({ particleCount: 160, spread: 85, origin: { y: 0.6 } });
 
         const contract = CARGO_CONTRACTS[state.cargoKey];
-        const stageBonus = 1 + (state.stage - 1) * 0.2;
+        const stageBonus = 1 + (state.stage - 1) * 0.25;
         const maxReward = Math.round(contract.rewardUsd * stageBonus);
         const earned = Math.round(maxReward * (state.cargoHealth / 100));
-
         state.money += earned;
         updateHUD();
 
+        if (state.stage >= 10) {
+            showModal(`
+                <div class="modal-title" style="color:#d97706;">🏆 تبریک! شما افسانه تنگه هرمز شدید! (پایان ۱۰ مرحله)</div>
+                <div class="character-card">
+                    <div class="avatar-box">${getCaptainSvg(state.captainSeed)}</div>
+                    <div style="font-size:13px; line-height:1.6;">
+                        <b>${state.captainName}</b>${state.hasCat ? " و <b>گربه وفادارش</b>" : ""}<br>
+                        تمامی ۱۰ مرحله پرهیجان خلیج فارس و تنگه هرمز را با موفقیت پشت سر گذاشتید!
+                    </div>
+                </div>
+                <div class="summary-grid">
+                    <div class="summary-item">📦 سلامت بار نهایی: <b>${state.cargoHealth}%</b></div>
+                    <div class="summary-item">💰 پاداش مرحله ۱۰: <b style="color:#1b5e20;">+$${earned.toLocaleString()}</b></div>
+                    <div class="summary-item" style="grid-column: span 2;">💵 ثروت نهایی امپراتوری دریایی شما: <b style="color:#0d47a1;">$${state.money.toLocaleString()}</b></div>
+                </div>
+                <button class="btn btn-accent" onclick="fullReset()">🔄 شروع کمپین جدید از مرحله ۱</button>
+            `);
+            return;
+        }
+
         showModal(`
-            <div class="modal-title" style="color:#1b5e20;">🎉 سفر مرحله ${state.stage} با موفقیت تمام شد!</div>
+            <div class="modal-title" style="color:#1b5e20;">🎉 مرحله ${state.stage} با موفقیت تکمیل شد!</div>
             <div class="modal-desc">
-                کشتی در اسکله بندر مقصد پهلو گرفت و بار تحویل داده شد!
-                ${state.hasCat ? "<br>🐱 <b>گربه ناخدا</b> هم روی عرشه خوشحالی می‌کند!" : ""}
+                بار در بندر مقصد تحویل داده شد!
+                ${state.hasCat ? "<br>🐱 <b>گربه ناخدا</b> کنار سکان ایستاده و افتخار می‌کند!" : ""}
             </div>
             <div class="summary-grid">
-                <div class="summary-item">📦 سلامت بار تحویلی: <b>${state.cargoHealth}%</b></div>
+                <div class="summary-item">📦 سلامت بار: <b>${state.cargoHealth}%</b></div>
                 <div class="summary-item">💰 درآمد این سفر: <b style="color:#1b5e20;">+$${earned.toLocaleString()}</b></div>
-                <div class="summary-item">💵 کل پول شما: <b style="color:#0d47a1;">$${state.money.toLocaleString()}</b></div>
-                <div class="summary-item">😊 روحیه فعلی: <b>${state.morale}%</b></div>
+                <div class="summary-item">💵 کل سرمایه: <b style="color:#0d47a1;">$${state.money.toLocaleString()}</b></div>
+                <div class="summary-item">😊 روحیه خدمه: <b>${state.morale}%</b></div>
             </div>
-            <button class="btn btn-accent" onclick="nextStage()">➡️ رفتن به مرحله ${state.stage + 1} (با پول و گربه فعلی)</button>
-            <button class="btn btn-secondary" onclick="fullReset()">🔄 شروع دوباره از مرحله ۱</button>
+            <button class="btn btn-accent" onclick="nextStage()">➡️ مرحله ${state.stage + 1}: ${STAGES[state.stage].title}</button>
+            <button class="btn btn-secondary" onclick="fullReset()">🔄 شروع مجدد از مرحله ۱</button>
         `);
     }
 
@@ -1339,7 +1634,7 @@
 
     function checkFailConditions() {
         if (state.cargoHealth <= 0) {
-            triggerGameOver("📦 محموله شما بر اثر برخورد با مین یا امواج کاملاً از بین رفت!");
+            triggerGameOver("📦 محموله شما بر اثر برخوردهای شدید از بین رفت!");
             return true;
         }
         if (state.morale <= 0) {
@@ -1353,9 +1648,9 @@
                 keys = {};
                 showModal(`
                     <div class="modal-title">⛽ سوخت کشتی تمام شد!</div>
-                    <div class="modal-desc">وسط دریا سوخت تمام کرده‌اید! می‌توانید با مبلغ <b>$20,000</b> سوخت اضطراری بگیرید.</div>
+                    <div class="modal-desc">با مبلغ <b>$20,000</b> پهپاد سوخت‌رسان را خبر کنید.</div>
                     <button class="btn btn-accent" onclick="buyEmergencyFuel('${prevPhase}')">🚁 خرید سوخت اضطراری ($20,000)</button>
-                    <button class="btn" onclick="triggerGameOver('⛽ کشتی بدون سوخت در دریا سرگردان ماند!')">تسلیم شدن</button>
+                    <button class="btn" onclick="triggerGameOver('⛽ کشتی بدون سوخت در دریا ماند!')">تسلیم شدن</button>
                 `);
             } else {
                 triggerGameOver("⛽ سوخت کشتی تمام شد و پول کافی برای سوخت‌رسانی ندارید!");
@@ -1380,38 +1675,25 @@
         showModal(`
             <div class="modal-title">❌ پایان سفر در مرحله ${state.stage}!</div>
             <div class="modal-desc">${reason}</div>
-            <button class="btn" onclick="fullReset()">🔄 شروع مجدد از مرحله ۱</button>
+            <button class="btn btn-accent" onclick="showContractModal()">🔄 تکرار همین مرحله (${state.stage})</button>
+            <button class="btn btn-secondary" onclick="fullReset()">شروع کامل از مرحله ۱</button>
         `);
     }
 
     // ==========================================
-    // ورودی کیبورد و دکمه‌های لمسی موبایل
+    // کیبورد و دکمه‌های لمسی
     // ==========================================
     window.addEventListener("keydown", (e) => {
-        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
-            e.preventDefault();
-        }
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
         keys[e.code] = true;
         if (e.code === "Space" && !e.repeat) playHorn();
     });
+    window.addEventListener("keyup", (e) => { keys[e.code] = false; });
 
-    window.addEventListener("keyup", (e) => {
-        keys[e.code] = false;
-    });
-
-    // اتصال دکمه‌های لمسی و کلیکی به کلیدهای حرکت
     document.querySelectorAll(".t-btn[data-key]").forEach(btn => {
         const keyCode = btn.getAttribute("data-key");
-        const press = (e) => {
-            e.preventDefault();
-            keys[keyCode] = true;
-            btn.classList.add("pressed");
-        };
-        const release = (e) => {
-            e.preventDefault();
-            keys[keyCode] = false;
-            btn.classList.remove("pressed");
-        };
+        const press = (e) => { e.preventDefault(); keys[keyCode] = true; btn.classList.add("pressed"); };
+        const release = (e) => { e.preventDefault(); keys[keyCode] = false; btn.classList.remove("pressed"); };
         btn.addEventListener("touchstart", press, { passive: false });
         btn.addEventListener("touchend", release, { passive: false });
         btn.addEventListener("touchcancel", release, { passive: false });
@@ -1429,58 +1711,87 @@
     resizeCanvas();
 
     // ==========================================
-    // حلقه فیزیک و رندر بازی
+    // حلقه فیزیک
     // ==========================================
     function update(dt) {
-        waveOffset += dt * 42;
+        waveOffset += dt * 44;
         if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
 
-        // ذرات کف آب
+        const cfg = getStageConfig();
+
+        // رعد و برق در مرحله ۹
+        if (cfg.weather === "lightning") {
+            if (lightningAlpha > 0) lightningAlpha = Math.max(0, lightningAlpha - dt * 2.5);
+            else if (Math.random() < 0.008) lightningAlpha = 0.85;
+        } else {
+            lightningAlpha = 0;
+        }
+
+        // باران و مه
+        rainDrops.forEach(r => {
+            r.x -= 90 * dt;
+            r.y += 420 * dt;
+            if (r.y > canvas.height + 20) { r.y = -20; r.x = Math.random() * (canvas.width + 200); }
+        });
+        fogClouds.forEach(f => {
+            f.x += f.vx * dt;
+            if (f.x < 60 || f.x > WORLD_WIDTH - 60) f.vx *= -1;
+        });
+
         for (let i = wakeParticles.length - 1; i >= 0; i--) {
             wakeParticles[i].life -= dt * 1.4;
             wakeParticles[i].r += dt * 10;
             if (wakeParticles[i].life <= 0) wakeParticles.splice(i, 1);
         }
-
-        // ذرات انفجار مین
         for (let i = explosionParticles.length - 1; i >= 0; i--) {
             const p = explosionParticles[i];
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-            p.life -= dt * 1.6;
+            p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 1.6;
             if (p.life <= 0) explosionParticles.splice(i, 1);
         }
 
-        // حرکت خروج قایق قاچاقچی بعد از پایان گفتگو
+        // حرکت قایق قاچاقچی وقتی به سمت پشت سر ما برمی‌گردد (به جلو می‌رود نه دنده عقب!)
         if (smugglerBoat.active && smugglerBoat.leaving) {
-            smugglerBoat.x -= 240 * dt;
-            smugglerBoat.y -= 180 * dt;
-            if (smugglerBoat.x < -150) smugglerBoat.active = false;
+            smugglerBoat.x += smugglerBoat.vx * dt;
+            smugglerBoat.y += smugglerBoat.vy * dt;
+            if (Math.random() < 0.45) {
+                wakeParticles.push({
+                    x: smugglerBoat.x - Math.cos(smugglerBoat.angle) * 18,
+                    y: smugglerBoat.y - Math.sin(smugglerBoat.angle) * 18,
+                    r: 3, life: 0.7
+                });
+            }
+            if (smugglerBoat.y > player.y + 600 || smugglerBoat.x < -150) smugglerBoat.active = false;
         }
 
-        // انیمیشن رویداد دیداری قبل از نمایش سوال
+        // انیمیشن رویدادهای دیداری
         if (state.phase === "VISUAL_WAIT" && activeVisual) {
             activeVisual.timer -= dt;
 
             if (activeVisual.type === "dolphins") {
-                dolphins.forEach(d => {
-                    d.y -= 130 * dt;
-                    d.phase += dt * 5;
-                });
+                dolphins.forEach(d => { d.y -= 130 * dt; d.phase += dt * 5; });
             } else if (activeVisual.type === "smuggler") {
-                const tx = player.x - 66;
-                const ty = player.y - 6;
-                smugglerBoat.x += (tx - smugglerBoat.x) * 2.5 * dt;
-                smugglerBoat.y += (ty - smugglerBoat.y) * 2.5 * dt;
-                smugglerBoat.angle = Math.atan2(ty - smugglerBoat.y, tx - smugglerBoat.x);
-                if (Math.random() < 0.5) wakeParticles.push({ x: smugglerBoat.x, y: smugglerBoat.y, r: 3, life: 0.6 });
+                const tx = player.x - 66, ty = player.y - 6;
+                const dx = tx - smugglerBoat.x, dy = ty - smugglerBoat.y;
+                smugglerBoat.x += dx * 2.5 * dt;
+                smugglerBoat.y += dy * 2.5 * dt;
+                smugglerBoat.angle = Math.atan2(dy, dx);
+                if (Math.random() < 0.45) wakeParticles.push({ x: smugglerBoat.x, y: smugglerBoat.y, r: 3, life: 0.6 });
             } else if (activeVisual.type === "drone") {
-                droneObj.x += 170 * dt;
-                droneObj.y += 45 * dt;
-                droneObj.prop += dt * 25;
+                droneObj.x += 170 * dt; droneObj.y += 45 * dt; droneObj.prop += dt * 25;
             } else if (activeVisual.type === "wave") {
-                rocketWave.x += rocketWave.vx * dt;
-                rocketWave.y += rocketWave.vy * dt;
+                oceanWave.x += oceanWave.vx * dt;
+                oceanWave.y += oceanWave.vy * dt;
+                oceanWave.phase += dt * 8;
+            } else if (activeVisual.type === "news_heli") {
+                heliObj.x -= 160 * dt; heliObj.y += 50 * dt; heliObj.rotor += dt * 30;
+            } else if (activeVisual.type === "pirate") {
+                pirateSkiffs.forEach((p, idx) => {
+                    const tx = player.x + (idx === 0 ? -70 : 70);
+                    const ty = player.y - 10;
+                    const dx = tx - p.x, dy = ty - p.y;
+                    p.x += dx * 2.2 * dt; p.y += dy * 2.2 * dt;
+                    p.angle = Math.atan2(dy, dx);
+                });
             }
 
             if (activeVisual.timer <= 0) {
@@ -1491,14 +1802,10 @@
             return;
         }
 
-        // حرکت کشتی‌های جلویی در صف تنگه
+        // صف تنگه
         if (state.phase === "QUEUE_WAIT") {
             state.queueTimer -= dt;
-            state.queueShips.forEach(s => {
-                if (s.clearing) {
-                    s.y -= 160 * dt;
-                }
-            });
+            state.queueShips.forEach(s => { if (s.clearing) s.y -= 165 * dt; });
             state.queueShips = state.queueShips.filter(s => s.y > CHECKPOINT_Y - 380);
 
             if (state.queueTimer <= 0) {
@@ -1506,25 +1813,22 @@
                 if (waiting.length > 0) {
                     waiting[0].clearing = true;
                     playHorn();
-                    const leftCount = waiting.length - 1;
-                    setBanner(leftCount > 0 ? `🚢 یک کشتی عبور کرد! ${leftCount} کشتی دیگر در صف است...` : "🚢 آخرین کشتی در حال عبور است...");
-                    state.queueTimer = 2.0;
+                    setBanner(waiting.length > 1 ? `🚢 یک کشتی عبور کرد! ${waiting.length - 1} کشتی دیگر در صف است...` : "🚢 آخرین کشتی در حال عبور است...");
+                    state.queueTimer = 1.9;
                 } else {
                     state.phase = "AT_CHECKPOINT";
-                    setBanner("🟢 نوبت شما شد! درخواست عبور را ارسال کنید.");
+                    setBanner("🟢 نوبت شما شد!");
                     showRequestPatrolModal();
                 }
             }
             return;
         }
 
-        // حرکت قایق گشتی به سمت بازیکن
+        // حرکت قایق گشتی
         if (state.phase === "PATROL_COMING") {
             patrolBoat.blinkTimer += dt * 9;
-            const tx = player.x + 64;
-            const ty = player.y - 8;
-            const dx = tx - patrolBoat.x;
-            const dy = ty - patrolBoat.y;
+            const tx = player.x + 64, ty = player.y - 8;
+            const dx = tx - patrolBoat.x, dy = ty - patrolBoat.y;
             const dist = Math.hypot(dx, dy);
             if (dist > 6) {
                 patrolBoat.x += (dx / dist) * 165 * dt;
@@ -1539,36 +1843,58 @@
 
         if (!["SAILING", "CROSSING_STRAIT", "POST_STRAIT"].includes(state.phase)) return;
 
-        // حرکت کشتی بازیکن
-        let thrust = 0;
-        let turn = 0;
+        // ترافیک کشتی‌های متحرک در مسیر آزاد
+        trafficShips.forEach(ts => {
+            ts.y += ts.vy * dt;
+            if (ts.y > START_Y - 200) ts.y = CHECKPOINT_Y + 250;
+            if (ts.y < CHECKPOINT_Y + 200) ts.y = START_Y - 250;
+            if (ts.hitCooldown > 0) ts.hitCooldown -= dt;
+
+            if (state.phase === "SAILING" && ts.hitCooldown <= 0 && Math.hypot(player.x - ts.x, player.y - ts.y) < 52) {
+                ts.hitCooldown = 1.5;
+                const dmg = Math.round(12 * (1 - state.upgrades.armor * 0.22));
+                state.cargoHealth -= dmg;
+                shakeTimer = 0.3;
+                playBoom();
+                player.vx = (player.x - ts.x) * 3;
+                setBanner(`💥 برخورد با کشتی ترافیک عبوری! (-${dmg}% سلامت بار)`);
+                updateHUD();
+            }
+        });
+
+        // کنترل حرکت بازیکن + ارتقای موتور
+        let thrust = 0, turn = 0;
         if (keys["KeyW"] || keys["ArrowUp"]) thrust += 1;
         if (keys["KeyS"] || keys["ArrowDown"]) thrust -= 0.6;
         if (keys["KeyA"] || keys["ArrowLeft"]) turn -= 1;
         if (keys["KeyD"] || keys["ArrowRight"]) turn += 1;
 
-        player.angle += turn * 2.2 * dt;
+        player.angle += turn * 2.25 * dt;
 
-        const maxSpeed = 210;
-        const accel = 280;
+        const maxSpeed = 210 + state.upgrades.engine * 22;
+        const accel = 285 + state.upgrades.engine * 30;
+        const fuelBurnMult = (cfg.weather === "heat" ? 1.35 : 1.0) * (1 - state.upgrades.engine * 0.16);
+
         if (thrust !== 0) {
             player.vx += Math.cos(player.angle) * thrust * accel * dt;
             player.vy += Math.sin(player.angle) * thrust * accel * dt;
-            state.fuel -= Math.abs(thrust) * 1.5 * dt;
-
+            state.fuel -= Math.abs(thrust) * 1.45 * fuelBurnMult * dt;
             if (Math.random() < 0.5) {
                 wakeParticles.push({
                     x: player.x - Math.cos(player.angle) * 32,
                     y: player.y - Math.sin(player.angle) * 32,
-                    r: 4,
-                    life: 0.85
+                    r: 4, life: 0.85
                 });
             }
         }
 
+        // باد جانبی در مراحل طوفانی
+        if (cfg.windX !== 0) {
+            player.vx += cfg.windX * dt;
+        }
+
         player.vx *= Math.pow(0.24, dt);
         player.vy *= Math.pow(0.24, dt);
-
         const speed = Math.hypot(player.vx, player.vy);
         if (speed > maxSpeed) {
             player.vx = (player.vx / speed) * maxSpeed;
@@ -1593,52 +1919,44 @@
                 arriveAtStraitQueue();
             }
         } else if (state.phase === "CROSSING_STRAIT") {
-            // بررسی برخورد با مین‌ها در مسیر تنگه
             for (const m of seaMines) {
-                if (!m.hit && Math.hypot(player.x - m.x, player.y - m.y) < 34) {
+                if (!m.hit && Math.hypot(player.x - m.x, player.y - m.y) < 33) {
                     m.hit = true;
-                    state.cargoHealth -= 20;
+                    const dmg = Math.round(20 * (1 - state.upgrades.armor * 0.22));
+                    state.cargoHealth -= dmg;
                     state.morale -= 10;
                     shakeTimer = 0.4;
                     playBoom();
-                    for (let k = 0; k < 22; k++) {
-                        const a = Math.random() * Math.PI * 2;
-                        const sp = 50 + Math.random() * 140;
-                        explosionParticles.push({
-                            x: m.x, y: m.y,
-                            vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-                            life: 0.8
-                        });
+                    for (let k = 0; k < 20; k++) {
+                        const a = Math.random() * Math.PI * 2, sp = 50 + Math.random() * 140;
+                        explosionParticles.push({ x: m.x, y: m.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.8 });
                     }
-                    setBanner("💥 بوم! به مین دریایی برخورد کردید! (-20% سلامت بار)");
+                    setBanner(`💥 بوم! برخورد با مین دریایی (-${dmg}% سلامت بار)`);
                     updateHUD();
                     if (checkFailConditions()) return;
                 }
             }
-
             if (player.y <= STRAIT_EXIT_Y) {
                 state.phase = "POST_STRAIT";
                 patrolBoat.active = false;
-                setBanner("🌊 از تنگه هرمز خارج شدید! به سمت بندر مقصد برانید!");
+                setBanner("🌊 از تنگه عبور کردید! به سمت بندر مقصد برانید!");
             }
         } else if (state.phase === "POST_STRAIT") {
-            if (player.y <= PORT_Y + 35) {
-                arriveAtPort();
-            }
+            if (player.y <= PORT_Y + 35) arriveAtPort();
         }
     }
 
     // ==========================================
-    // توابع رسم گرافیک
+    // رندر گرافیک
     // ==========================================
     function draw() {
-        const w = canvas.width;
-        const h = canvas.height;
+        const w = canvas.width, h = canvas.height;
+        const cfg = getStageConfig();
         ctx.clearRect(0, 0, w, h);
 
         const seaGrad = ctx.createLinearGradient(0, 0, 0, h);
-        seaGrad.addColorStop(0, "#0a3d62");
-        seaGrad.addColorStop(1, "#072247");
+        seaGrad.addColorStop(0, cfg.seaTop);
+        seaGrad.addColorStop(1, cfg.seaBottom);
         ctx.fillStyle = seaGrad;
         ctx.fillRect(0, 0, w, h);
 
@@ -1651,7 +1969,7 @@
         ctx.translate(offsetX + shakeX, -camY + shakeY);
 
         // خطوط موج آب
-        ctx.strokeStyle = "rgba(144, 224, 239, 0.12)";
+        ctx.strokeStyle = "rgba(180, 235, 250, 0.14)";
         ctx.lineWidth = 2;
         const startGridY = Math.floor(camY / 80) * 80;
         for (let y = startGridY; y < camY + h + 80; y += 80) {
@@ -1664,24 +1982,20 @@
             }
         }
 
-        // رسم مسیر امن عبور از میدان مین تنگه
+        // مسیر امن میدان مین
         const halfSafe = getSafeCorridorHalfWidth();
-        ctx.fillStyle = "rgba(46, 204, 113, 0.12)";
+        ctx.fillStyle = "rgba(46, 204, 113, 0.13)";
         ctx.beginPath();
         for (let y = CHECKPOINT_Y; y >= STRAIT_EXIT_Y; y -= 20) {
             const cx = getSafeCorridorCenter(y);
             if (y === CHECKPOINT_Y) ctx.moveTo(cx - halfSafe, y);
             else ctx.lineTo(cx - halfSafe, y);
         }
-        for (let y = STRAIT_EXIT_Y; y <= CHECKPOINT_Y; y += 20) {
-            const cx = getSafeCorridorCenter(y);
-            ctx.lineTo(cx + halfSafe, y);
-        }
+        for (let y = STRAIT_EXIT_Y; y <= CHECKPOINT_Y; y += 20) ctx.lineTo(getSafeCorridorCenter(y) + halfSafe, y);
         ctx.closePath();
         ctx.fill();
 
-        // خطوط و بویه‌های لبه مسیر امن
-        ctx.strokeStyle = "rgba(46, 204, 113, 0.65)";
+        ctx.strokeStyle = "rgba(46, 204, 113, 0.7)";
         ctx.setLineDash([10, 10]);
         ctx.lineWidth = 2.5;
         [-1, 1].forEach(side => {
@@ -1695,7 +2009,6 @@
         });
         ctx.setLineDash([]);
 
-        // بویه‌های سبز کنار مسیر امن
         for (let y = CHECKPOINT_Y - 60; y >= STRAIT_EXIT_Y + 40; y -= 140) {
             const cx = getSafeCorridorCenter(y);
             [-1, 1].forEach(side => {
@@ -1706,7 +2019,7 @@
             });
         }
 
-        // رسم مین‌های دریایی
+        // مین‌ها
         seaMines.forEach(m => {
             if (m.hit) return;
             const bob = Math.sin(waveOffset * 0.05 + m.bobPhase) * 2;
@@ -1715,19 +2028,12 @@
             ctx.strokeStyle = "#111";
             ctx.lineWidth = 2.5;
             for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
-                ctx.beginPath();
-                ctx.moveTo(0, 0);
-                ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 14);
-                ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 14, Math.sin(a) * 14); ctx.stroke();
             }
             ctx.fillStyle = "#2b2d42";
-            ctx.beginPath();
-            ctx.arc(0, 0, 9, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = Math.sin(waveOffset * 0.15 + m.bobPhase) > 0 ? "#ff2a2a" : "#8d0801";
-            ctx.beginPath();
-            ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
         });
 
@@ -1736,127 +2042,93 @@
         ctx.strokeStyle = state.checkpointOpen ? "#2ecc71" : "#ff4d4d";
         ctx.setLineDash([14, 10]);
         ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(cpBounds.left, CHECKPOINT_Y);
-        ctx.lineTo(cpBounds.right, CHECKPOINT_Y);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cpBounds.left, CHECKPOINT_Y); ctx.lineTo(cpBounds.right, CHECKPOINT_Y); ctx.stroke();
         ctx.setLineDash([]);
-
         ctx.fillStyle = state.checkpointOpen ? "#a8f5c2" : "#ffb3b3";
         ctx.font = "bold 13px Vazirmatn, Tahoma";
         ctx.textAlign = "center";
-        ctx.fillText(
-            state.checkpointOpen ? "🟢 مسیر عبور باز است (بین بویه‌های سبز برانید)" : "🔴 ایست بازرسی و صف تنگه هرمز",
-            WORLD_WIDTH / 2,
-            CHECKPOINT_Y - 14
-        );
+        ctx.fillText(state.checkpointOpen ? "🟢 مسیر عبور باز است" : "🔴 ایست بازرسی و صف تنگه هرمز", WORLD_WIDTH / 2, CHECKPOINT_Y - 14);
 
-        // خط پایان بندر مقصد
+        // بندر مقصد
         ctx.fillStyle = "#8d6e63";
-        ctx.fillRect(WORLD_WIDTH / 2 - 140, PORT_Y - 45, 280, 45);
+        ctx.fillRect(WORLD_WIDTH / 2 - 145, PORT_Y - 45, 290, 45);
         ctx.fillStyle = "#ffd166";
-        ctx.fillRect(WORLD_WIDTH / 2 - 140, PORT_Y - 6, 280, 6);
+        ctx.fillRect(WORLD_WIDTH / 2 - 145, PORT_Y - 6, 290, 6);
         ctx.fillStyle = "#fff";
         ctx.font = "bold 15px Vazirmatn, Tahoma";
         ctx.fillText("⚓ بندر مقصد (تحویل بار و دریافت پول)", WORLD_WIDTH / 2, PORT_Y - 18);
 
-        // سواحل دو طرف تنگه
+        // سواحل
         ctx.fillStyle = "#c29b61";
         ctx.strokeStyle = "#e9d8a6";
         ctx.lineWidth = 4;
-
         ctx.beginPath();
         ctx.moveTo(-400, PORT_Y - 200);
         for (let y = PORT_Y - 200; y <= START_Y + 300; y += 30) ctx.lineTo(getChannelBounds(y).left, y);
-        ctx.lineTo(-400, START_Y + 300);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
+        ctx.lineTo(-400, START_Y + 300); ctx.closePath(); ctx.fill(); ctx.stroke();
 
         ctx.beginPath();
         ctx.moveTo(WORLD_WIDTH + 400, PORT_Y - 200);
         for (let y = PORT_Y - 200; y <= START_Y + 300; y += 30) ctx.lineTo(getChannelBounds(y).right, y);
-        ctx.lineTo(WORLD_WIDTH + 400, START_Y + 300);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
+        ctx.lineTo(WORLD_WIDTH + 400, START_Y + 300); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        // پایگاه ناوگان در ساحل راست
+        // پایگاه ساحلی
         const stationX = getChannelBounds(1100).right + 28;
         ctx.fillStyle = "#264653";
         ctx.fillRect(stationX - 20, 1075, 48, 48);
-        ctx.fillStyle = "#fff";
-        ctx.font = "11px Vazirmatn, Tahoma";
+        ctx.fillStyle = "#fff"; ctx.font = "11px Vazirmatn";
         ctx.fillText("پایگاه ناوگان", stationX + 4, 1068);
 
-        // کشتی‌های داخل صف تنگه
+        // ترافیک و صف
+        trafficShips.forEach(ts => drawShip(ts.x, ts.y, ts.angle, ts.color, false));
         state.queueShips.forEach(s => drawShip(s.x, s.y, -Math.PI / 2, s.color, false));
 
-        // ذرات کف آب و انفجار
+        // ذرات کف و انفجار
         wakeParticles.forEach(p => {
             ctx.fillStyle = `rgba(255, 255, 255, ${p.life * 0.45})`;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         });
         explosionParticles.forEach(p => {
             ctx.fillStyle = `rgba(255, 110, 30, ${p.life})`;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(p.x, p.y, 6, 0, Math.PI * 2); ctx.fill();
         });
 
-        // تخته چوب گربه
+        // رویدادهای دیداری
         if (catRaft.active) {
-            ctx.fillStyle = "#8d6e63";
-            ctx.fillRect(catRaft.x - 16, catRaft.y - 12, 32, 24);
-            ctx.fillStyle = "#ff9800";
-            ctx.beginPath();
-            ctx.arc(catRaft.x, catRaft.y, 8, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#fff";
-            ctx.font = "bold 11px Vazirmatn";
-            ctx.fillText("میو! 🐱", catRaft.x, catRaft.y - 18);
+            ctx.fillStyle = "#8d6e63"; ctx.fillRect(catRaft.x - 16, catRaft.y - 12, 32, 24);
+            ctx.fillStyle = "#ff9800"; ctx.beginPath(); ctx.arc(catRaft.x, catRaft.y, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#fff"; ctx.font = "bold 11px Vazirmatn"; ctx.fillText("میو! 🐱", catRaft.x, catRaft.y - 18);
         }
 
-        // دلفین‌های شناگر
+        if (crateObj.active) {
+            ctx.fillStyle = "#d97706"; ctx.fillRect(crateObj.x - 16, crateObj.y - 16, 32, 32);
+            ctx.strokeStyle = "#fef3c7"; ctx.lineWidth = 2; ctx.strokeRect(crateObj.x - 16, crateObj.y - 16, 32, 32);
+            ctx.fillStyle = "#fff"; ctx.font = "11px Vazirmatn"; ctx.fillText("📦 کانتینر", crateObj.x, crateObj.y - 22);
+        }
+
         dolphins.forEach(d => {
             const jump = Math.sin(d.phase) * 14;
             ctx.save();
             ctx.translate(d.x, d.y);
-            ctx.fillStyle = "#48cae4";
-            ctx.beginPath();
-            ctx.ellipse(0, -Math.abs(jump), 8, 18, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillStyle = "#caf0f8";
-            ctx.font = "12px Vazirmatn";
-            ctx.fillText("🐬", 0, -24 - Math.abs(jump));
+            ctx.fillStyle = cfg.weather === "night" ? "#56cfe1" : "#48cae4";
+            ctx.beginPath(); ctx.ellipse(0, -Math.abs(jump), 8, 18, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#caf0f8"; ctx.font = "12px Vazirmatn"; ctx.fillText("🐬", 0, -24 - Math.abs(jump));
             ctx.restore();
         });
 
-        // قایق فروشنده سوخت ارزان
         if (smugglerBoat.active) {
             drawSpeedBoat(smugglerBoat.x, smugglerBoat.y, smugglerBoat.angle, "#111", "#ffb703", "فروشنده سوخت");
         }
 
-        // موج طوفانی موشکی
-        if (rocketWave.active) {
-            ctx.save();
-            ctx.translate(rocketWave.x, rocketWave.y);
-            ctx.rotate(Math.atan2(rocketWave.vy, rocketWave.vx));
-            ctx.fillStyle = "rgba(0, 180, 216, 0.85)";
-            ctx.beginPath();
-            ctx.moveTo(35, 0);
-            ctx.lineTo(-40, -28);
-            ctx.lineTo(-22, 0);
-            ctx.lineTo(-40, 28);
-            ctx.closePath();
-            ctx.fill();
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 4;
-            ctx.stroke();
-            ctx.restore();
+        pirateSkiffs.forEach(p => {
+            drawSpeedBoat(p.x, p.y, p.angle, "#3d0814", "#ff4d6d", "دزد دریایی 🏴‍☠️");
+        });
+
+        // طراحی جدید و واقعی موج عظیم دریا!
+        if (oceanWave.active) {
+            drawRealisticOceanWave(oceanWave.x, oceanWave.y, Math.atan2(oceanWave.vy, oceanWave.vx), oceanWave.phase);
         }
 
-        // قایق گشتی ناوگان
         if (patrolBoat.active) {
             drawSpeedBoat(
                 patrolBoat.x, patrolBoat.y, patrolBoat.angle,
@@ -1868,40 +2140,140 @@
         // کشتی بازیکن
         drawShip(player.x, player.y, player.angle, "#e63946", true);
 
-        // پهپاد پرنده بالای کشتی (روی همه لایه‌ها)
+        // پهپاد یا بالگرد بالای کشتی
         if (droneObj.active) {
             ctx.save();
             ctx.translate(droneObj.x, droneObj.y);
-            // مخروط اسکن نور
             ctx.fillStyle = "rgba(255, 214, 10, 0.22)";
-            ctx.beginPath();
-            ctx.moveTo(0, 8);
-            ctx.lineTo(-34, 70);
-            ctx.lineTo(34, 70);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.strokeStyle = "#111";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(-16, -16); ctx.lineTo(16, 16);
-            ctx.moveTo(16, -16); ctx.lineTo(-16, 16);
-            ctx.stroke();
-
-            ctx.fillStyle = "#333";
-            ctx.beginPath();
-            ctx.arc(0, 0, 7, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.strokeStyle = "#e63946";
-            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(-36, 74); ctx.lineTo(36, 74); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = "#111"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(-16, -16); ctx.lineTo(16, 16); ctx.moveTo(16, -16); ctx.lineTo(-16, 16); ctx.stroke();
+            ctx.fillStyle = "#333"; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#e63946"; ctx.lineWidth = 2;
             [[-16, -16], [16, -16], [-16, 16], [16, 16]].forEach(([px, py]) => {
-                ctx.beginPath();
-                ctx.arc(px, py, 7, droneObj.prop, droneObj.prop + Math.PI * 1.4);
-                ctx.stroke();
+                ctx.beginPath(); ctx.arc(px, py, 7, droneObj.prop, droneObj.prop + Math.PI * 1.4); ctx.stroke();
             });
             ctx.restore();
         }
+
+        if (heliObj.active) {
+            ctx.save();
+            ctx.translate(heliObj.x, heliObj.y);
+            ctx.fillStyle = "#e63946";
+            ctx.beginPath(); ctx.ellipse(0, 0, 22, 11, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#90e0ef";
+            ctx.beginPath(); ctx.ellipse(-10, 0, 8, 6, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(38, 0); ctx.stroke();
+            ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(heliObj.rotor) * 28, Math.sin(heliObj.rotor) * 28);
+            ctx.lineTo(-Math.cos(heliObj.rotor) * 28, -Math.sin(heliObj.rotor) * 28);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // توده‌های مه (مرحله ۲ و ۶)
+        if (cfg.weather === "fog") {
+            fogClouds.forEach(f => {
+                const g = ctx.createRadialGradient(f.x, f.y, 10, f.x, f.y, f.r);
+                g.addColorStop(0, "rgba(226, 232, 240, 0.34)");
+                g.addColorStop(1, "rgba(226, 232, 240, 0)");
+                ctx.fillStyle = g;
+                ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+            });
+        }
+
+        ctx.restore();
+
+        // افکت شب با نور افکن جلوی کشتی (مرحله ۴ و ۹)
+        if (cfg.weather === "night" || cfg.weather === "lightning") {
+            const px = offsetX + player.x;
+            const py = player.y - camY;
+            const beamAngle = player.angle;
+
+            ctx.save();
+            ctx.fillStyle = cfg.weather === "night" ? "rgba(2, 8, 18, 0.72)" : "rgba(3, 10, 22, 0.58)";
+            ctx.beginPath();
+            ctx.rect(0, 0, w, h);
+            // سوراخ دایره‌ای دور کشتی + مخروط نور افکن به سمت جلو (برعکس رسم برای evenodd)
+            ctx.arc(px, py, 95, 0, Math.PI * 2, true);
+            ctx.moveTo(px, py);
+            ctx.arc(px, py, 330, beamAngle + 0.42, beamAngle - 0.42, true);
+            ctx.closePath();
+            ctx.fill("evenodd");
+
+            // نور گرم پروژکتور
+            const beamGrad = ctx.createRadialGradient(px, py, 20, px, py, 320);
+            beamGrad.addColorStop(0, "rgba(255, 243, 176, 0.22)");
+            beamGrad.addColorStop(1, "rgba(255, 243, 176, 0)");
+            ctx.fillStyle = beamGrad;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.arc(px, py, 320, beamAngle - 0.38, beamAngle + 0.38);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // افکت باران (مرحله ۳ و ۹)
+        if (rainDrops.length > 0) {
+            ctx.strokeStyle = "rgba(186, 230, 253, 0.45)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            rainDrops.forEach(r => {
+                ctx.moveTo(r.x, r.y);
+                ctx.lineTo(r.x - 4, r.y + r.len);
+            });
+            ctx.stroke();
+        }
+
+        // فلاش رعد و برق (مرحله ۹)
+        if (lightningAlpha > 0) {
+            ctx.fillStyle = `rgba(240, 249, 255, ${lightningAlpha * 0.6})`;
+            ctx.fillRect(0, 0, w, h);
+        }
+    }
+
+    // تابع رسم موج واقعی اقیانوسی با کف سفید و لایه‌های آب
+    function drawRealisticOceanWave(x, y, moveAngle, phase) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(moveAngle);
+
+        // دنباله آب پشت موج
+        const grad = ctx.createLinearGradient(-75, 0, 25, 0);
+        grad.addColorStop(0, "rgba(0, 119, 182, 0)");
+        grad.addColorStop(0.55, "rgba(0, 180, 216, 0.65)");
+        grad.addColorStop(1, "rgba(144, 224, 239, 0.92)");
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(15, -95);
+        ctx.quadraticCurveTo(36, 0, 15, 95);
+        ctx.lineTo(-75, 85);
+        ctx.quadraticCurveTo(-45, 0, -75, -85);
+        ctx.closePath();
+        ctx.fill();
+
+        // تاج کف سفید و حباب‌دار در لبه موج
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        for (let i = -84; i <= 84; i += 14) {
+            const bulge = Math.sin(phase + i * 0.08) * 5;
+            const curveX = 25 - (i * i) / 900 + bulge;
+            const r = 8 + Math.sin(phase * 1.3 + i) * 3;
+            ctx.beginPath();
+            ctx.arc(curveX, i, r, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // خط سایه تیره زیر تاج موج برای عمق سه‌بعدی
+        ctx.strokeStyle = "rgba(3, 4, 94, 0.45)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(14, -85);
+        ctx.quadraticCurveTo(32, 0, 14, 85);
+        ctx.stroke();
 
         ctx.restore();
     }
@@ -1911,35 +2283,25 @@
         ctx.translate(x, y);
         ctx.rotate(angle + Math.PI / 2);
 
-        ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
-        ctx.beginPath();
-        ctx.ellipse(4, 6, 17, 36, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
+        ctx.beginPath(); ctx.ellipse(4, 6, 17, 36, 0, 0, Math.PI * 2); ctx.fill();
 
         ctx.fillStyle = hullColor;
         ctx.beginPath();
         ctx.moveTo(0, -38);
         ctx.quadraticCurveTo(18, -16, 16, 26);
-        ctx.lineTo(12, 34);
-        ctx.lineTo(-12, 34);
-        ctx.lineTo(-16, 26);
+        ctx.lineTo(12, 34); ctx.lineTo(-12, 34); ctx.lineTo(-16, 26);
         ctx.quadraticCurveTo(-18, -16, 0, -38);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
 
         ctx.fillStyle = isPlayer ? "#f4a261" : "#a8dadc";
         ctx.fillRect(-10, -14, 20, 14);
         ctx.fillStyle = isPlayer ? "#2a9d8f" : "#f1faee";
         ctx.fillRect(-10, 3, 20, 13);
 
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(-11, 20, 22, 10);
-        ctx.fillStyle = "#1d3557";
-        ctx.fillRect(-8, 22, 16, 4);
-
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(-11, 20, 22, 10);
+        ctx.fillStyle = "#1d3557"; ctx.fillRect(-8, 22, 16, 4);
         ctx.restore();
     }
 
@@ -1949,22 +2311,13 @@
         ctx.rotate(angle + Math.PI / 2);
         ctx.fillStyle = hull;
         ctx.beginPath();
-        ctx.moveTo(0, -24);
-        ctx.lineTo(10, 14);
-        ctx.lineTo(7, 20);
-        ctx.lineTo(-7, 20);
-        ctx.lineTo(-10, 14);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = border;
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        ctx.moveTo(0, -24); ctx.lineTo(10, 14); ctx.lineTo(7, 20); ctx.lineTo(-7, 20); ctx.lineTo(-10, 14);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = border; ctx.lineWidth = 2; ctx.stroke();
 
         if (beaconColor) {
             ctx.fillStyle = beaconColor;
-            ctx.beginPath();
-            ctx.arc(0, 2, 5, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(0, 2, 5, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
 
@@ -1983,8 +2336,8 @@
         requestAnimationFrame(gameLoop);
     }
 
-    // شروع بازی با انتخاب قرارداد اول
-    showContractModal();
+    // شروع بازی با معرفی ناخدا
+    showCaptainIntro();
     requestAnimationFrame(gameLoop);
 </script>
 </body>
