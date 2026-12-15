@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تنگه من - نسخه بازی | My Strait Prototype</title>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0b1e2d;
+            --hud-bg: rgba(12, 28, 44, 0.94);
+            --card-bg: #ffffff;
+            --primary: #e63946;
+            --accent: #2a9d8f;
+            --gold: #f4a261;
+            --text-dark: #222;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Vazirmatn', Tahoma, sans-serif;
+            background-color: var(--bg-dark);
+            color: #fff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* نوار اطلاعات بالای صفحه (HUD) */
+        #hud {
+            background: var(--hud-bg);
+            border-bottom: 2px solid #1d4e6b;
+            padding: 10px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            z-index: 20;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        }
+
+        .hud-title {
+            font-weight: bold;
+            font-size: 16px;
+            color: #90e0ef;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hud-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .stat-pill.danger {
+            border-color: #ff4d4d;
+            background: rgba(255, 77, 77, 0.2);
+            color: #ffb3b3;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #fff;
+        }
+
+        /* محوطه بازی (Canvas) */
+        #game-wrapper {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* راهنمای کنترل پایین صفحه */
+        #controls-hint {
+            position: absolute;
+            bottom: 14px;
+            right: 14px;
+            background: rgba(10, 25, 40, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 12px;
+            color: #caf0f8;
+            pointer-events: none;
+            z-index: 10;
+            line-height: 1.7;
+        }
+
+        /* دکمه بوق و بنر وضعیت */
+        #status-banner {
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(12, 28, 44, 0.88);
+            border: 1px solid #48cae4;
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13.5px;
+            z-index: 15;
+            display: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            white-space: nowrap;
+        }
+
+        #horn-btn {
+            position: absolute;
+            bottom: 14px;
+            left: 14px;
+            background: #f4a261;
+            color: #1d1d1d;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 16px;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+            z-index: 15;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        #horn-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* پنجره‌های پاپ‌آپ (رویداد، بازرسی، پایان) */
+        .modal-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(5, 15, 25, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 30;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--card-bg);
+            color: var(--text-dark);
+            width: 100%;
+            max-width: 520px;
+            max-height: 88vh;
+            overflow-y: auto;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+            text-align: right;
+            animation: popIn 0.2s ease-out;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 0 0 10px 0;
+        }
+
+        .modal-desc {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #444;
+            margin-bottom: 18px;
+        }
+
+        .btn {
+            width: 100%;
+            border: none;
+            border-radius: 9px;
+            padding: 11px 16px;
+            font-family: inherit;
+            font-size: 14.5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+            margin-top: 8px;
+            color: #fff;
+            background: var(--primary);
+        }
+
+        .btn:hover { background: #c92a37; }
+        .btn:active { transform: scale(0.98); }
+
+        .btn-accent { background: var(--accent); }
+        .btn-accent:hover { background: #21867a; }
+
+        .btn-choice {
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            text-align: right;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .btn-choice:hover {
+            background: #e2e8f0;
+            border-color: #64748b;
+        }
+
+        .choice-effect {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            font-weight: normal;
+            margin-top: 3px;
+        }
+
+        /* استایل گزینه‌های سوال بازرسی */
+        .option-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 14px 0;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .option-item:hover {
+            background: #f8fafc;
+            border-color: var(--accent);
+        }
+
+        .option-item input {
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+
+        /* کارت مجوز رسمی مینیاتوری */
+        .permit-box {
+            background: #fffdf5;
+            border: 3px double #8d6e63;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 14px 0;
+            font-size: 13px;
+            line-height: 1.7;
+            color: #3e2723;
+        }
+
+        .permit-header {
+            text-align: center;
+            font-weight: bold;
+            border-bottom: 1px dashed #8d6e63;
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            color: #4e342e;
+        }
+
+        .stamp-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .stamp {
+            border: 2px dashed #d32f2f;
+            color: #d32f2f;
+            border-radius: 50%;
+            width: 78px;
+            height: 78px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 8.5px;
+            font-weight: bold;
+            text-align: center;
+            transform: rotate(-12deg);
+            line-height: 1.3;
+        }
+
+        .signature {
+            font-size: 13px;
+            color: #0d47a1;
+            font-weight: bold;
+            border-bottom: 1px solid #0d47a1;
+            padding-bottom: 2px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .summary-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<!-- نوار وضعیت بالای صفحه -->
+<div id="hud">
+    <div class="hud-title">🚢 تنگه من <span style="font-size: 11px; color: #ffd166;">(نسخه اولیه)</span></div>
+    <div class="hud-stats">
+        <div class="stat-pill" id="pill-money">💵 پول: <span class="stat-value" id="hud-money">$200,000</span></div>
+        <div class="stat-pill" id="pill-fuel">⛽ سوخت: <span class="stat-value" id="hud-fuel">100%</span></div>
+        <div class="stat-pill" id="pill-morale">😊 روحیه خدمه: <span class="stat-value" id="hud-morale">85%</span></div>
+        <div class="stat-pill" id="pill-cargo">📦 سلامت بار: <span class="stat-value" id="hud-cargo">100%</span></div>
+        <div class="stat-pill" id="pill-dist">🧭 فاصله تا تنگه: <span class="stat-value" id="hud-dist">500 مایل</span></div>
+    </div>
+</div>
+
+<!-- محوطه دریا و کشتی -->
+<div id="game-wrapper">
+    <canvas id="seaCanvas"></canvas>
+
+    <div id="status-banner">در حال حرکت...</div>
+
+    <div id="controls-hint">
+        ⌨️ <b>حرکت:</b> W A S D یا کلیدهای جهت<br>
+        📢 <b>بوق کشتی:</b> Space | 🖱️ <b>انتخاب‌ها:</b> موس
+    </div>
+
+    <button id="horn-btn" onclick="playHorn()">📢 بوق کشتی (Space)</button>
+
+    <!-- پنجره دیالوگ مرکزی -->
+    <div id="modal-overlay" class="modal-overlay active">
+        <div id="modal-card" class="modal-card">
+            <!-- محتوا با جاوااسکریپت پر می‌شود -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // داده‌های طنز برگرفته از فایل اصلی تنگه من
+    // ==========================================
+    const RANKS = ["سروان", "سرهنگ", "ناخدا دوم", "دریادار", "ناوبان یکم", "ناخدا سوم", "رئیس ناوبری"];
+    const FIRST_NAMES = ["علیرضا", "محسن", "جواد", "غلامرضا", "اصغر", "حسین", "مرتضی", "فریدون", "عباس", "هاشم"];
+    const LAST_NAMES = ["محسنی", "بابایی", "رضایی", "حسینی", "امیری", "بندری", "جباری", "هاشمی", "کوهستانی"];
+    const SUFFIXES = ["سیلویی", "دشتی", "تنگستانی", "جاسکی", "قشمی", "مینابی", "هرمزی", "یک‌چشم", ""];
+
+    const CARGO_TYPES = {
+        crude: { name: "نفت خام (Crude Oil)", baseUsd: 60000 },
+        lng: { name: "گاز مایع (LNG)", baseUsd: 45000 },
+        food: { name: "مواد غذایی و غلات", baseUsd: 15000 },
+        pesticide: { name: "کود شیمیایی", baseUsd: 10000 }
+    };
+
+    const PAYMENT_METHODS = [
+        { id: "usd", label: "دلار آمریکا (USD)", desc: "پرداخت نقدی دلاری روی آب" },
+        { id: "btc", label: "بیت‌کوین (BTC)", desc: "انتقال به ولت لایتنینگ ناوگان" },
+        { id: "saffron", label: "تهاتر با زعفران اعلای ایرانی", desc: "تحویل زعفران قائنات + کمی انعام" },
+        { id: "pos", label: "کارت‌خوان سیار روی قایق تندرو", desc: "پرداخت ریالی با ۳٪ کارمزد موج‌سواری" },
+        { id: "cleaning", label: "خدمات فیزیکی (کارواش قایق گشتی)", desc: "پول نمی‌دی، ولی ملوان‌ها غر می‌زنند!" },
+        { id: "music", label: "خدمات هنری (تکنوازی سنتی روی عرشه)", desc: "اجرای زنده برای افسر شیفت + افزایش روحیه" }
+    ];
+
+    // رویدادهای تصادفی بین راه
+    const SEA_EVENTS = [
+        {
+            id: "fishing_boat",
+            title: "🚤 درخواست کمک قایق ماهیگیری",
+            desc: "یک لنج ماهیگیری وسط آب سوخت تمام کرده و کاپیتانش با دست علامت می‌دهد. چه تصمیمی می‌گیرید؟",
+            choices: [
+                {
+                    text: "به آن‌ها سوخت بدهیم و کمک کنیم",
+                    effectText: "⛽ -15% سوخت | 😊 +15% روحیه | 💵 +$5,000 هدیه ماهیگیرها",
+                    apply: (s) => { s.fuel -= 15; s.morale += 15; s.money += 5000; }
+                },
+                {
+                    text: "بی‌تفاوت عبور کنیم (عجله داریم!)",
+                    effectText: "😊 -10% روحیه خدمه",
+                    apply: (s) => { s.morale -= 10; }
+                }
+            ]
+        },
+        {
+            id: "rogue_wave",
+            title: "🌊 موج بلند و طوفان ناگهانی!",
+            desc: "یک موج بزرگ از روبرو به سمت کشتی می‌آید و ممکن است به بار آسیب بزند!",
+            choices: [
+                {
+                    text: "با تمام قدرت موتور از روی موج بپریم!",
+                    effectText: "⛽ -12% سوخت | 📦 -5% سلامت بار",
+                    apply: (s) => { s.fuel -= 12; s.cargoHealth -= 5; }
+                },
+                {
+                    text: "آرام تغییر مسیر بدهیم و موج‌شکنی کنیم",
+                    effectText: "⛽ -5% سوخت | 😊 -5% روحیه بابت تاخیر",
+                    apply: (s) => { s.fuel -= 5; s.morale -= 5; }
+                },
+                {
+                    text: "بوق بزنیم تا شاید موج بترسد!",
+                    effectText: "📦 -12% سلامت بار | 😊 +12% روحیه از خنده خدمه",
+                    apply: (s) => { playHorn(); s.cargoHealth -= 12; s.morale += 12; }
+                }
+            ]
+        },
+        {
+            id: "fuel_smuggler",
+            title: "🛢️ پیشنهاد مشکوک سوخت ارزان",
+            desc: "یک قایق تندرو کنار کشتی می‌آید و پیشنهاد گازوئیل ارزان ولی بدون ضمانت کیفیت می‌دهد.",
+            choices: [
+                {
+                    text: "خرید سوخت اضطراری ($15,000)",
+                    effectText: "💵 -$15,000 | ⛽ +35% سوخت | 📦 -5% سلامت موتور",
+                    apply: (s) => { s.money -= 15000; s.fuel += 35; s.cargoHealth -= 5; }
+                },
+                {
+                    text: "رد کردن پیشنهاد (ریسک نمی‌کنیم)",
+                    effectText: "😊 +5% روحیه خدمه بابت قانون‌مداری",
+                    apply: (s) => { s.morale += 5; }
+                }
+            ]
+        },
+        {
+            id: "drone_camera",
+            title: "🛸 پهپاد گشتی در آسمان!",
+            desc: "یک پهپاد شناسایی بالای سر کشتی در حال تصویربرداری است.",
+            choices: [
+                {
+                    text: "برای دوربین دست تکان دهیم و بوق بزنیم",
+                    effectText: "😊 +10% روحیه | ⛽ -2% سوخت",
+                    apply: (s) => { playHorn(); s.morale += 10; s.fuel -= 2; }
+                },
+                {
+                    text: "محموله را زیر برزنت مخفی کنیم",
+                    effectText: "😊 -6% روحیه | 📦 -5% سلامت بار",
+                    apply: (s) => { s.morale -= 6; s.cargoHealth -= 5; }
+                }
+            ]
+        }
+    ];
+
+    // ==========================================
+    // وضعیت بازی و مختصات دنیا
+    // ==========================================
+    const WORLD_WIDTH = 900;
+    const START_Y = 2600;
+    const CHECKPOINT_Y = 650;
+    const FINISH_Y = 120;
+
+    const canvas = document.getElementById("seaCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let keys = {};
+    let waveOffset = 0;
+    let wakeParticles = [];
+    let eventQueue = [];
+
+    let state = {
+        phase: "INTRO", // INTRO, SAILING, EVENT, AT_CHECKPOINT, PATROL_COMING, INSPECTION, CROSSING, VICTORY, GAME_OVER
+        money: 200000,
+        fuel: 100,
+        morale: 85,
+        cargoHealth: 100,
+        triggeredMilestones: [],
+        officerName: "",
+        inspectionStep: 1,
+        selectedCargo: "crude",
+        selectedPayment: "usd",
+        finalCostText: "",
+        checkpointOpen: false
+    };
+
+    const player = {
+        x: WORLD_WIDTH / 2,
+        y: START_Y,
+        vx: 0,
+        vy: 0,
+        angle: -Math.PI / 2, // رو به بالا (شمال)
+        width: 34,
+        height: 70
+    };
+
+    const patrolBoat = {
+        active: false,
+        x: 740,
+        y: 520,
+        angle: Math.PI,
+        blinkTimer: 0
+    };
+
+    // کشتی‌های دیگر که در صف تنگه منتظرند (دکوری)
+    const waitingShips = [
+        { x: 320, y: 690, color: "#457b9d" },
+        { x: 585, y: 720, color: "#6d597a" }
+    ];
+
+    // ==========================================
+    // افکت صوتی بوق کشتی (بدون نیاز به فایل خارجی)
+    // ==========================================
+    let audioCtx = null;
+    function playHorn() {
+        try {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+
+            const now = audioCtx.currentTime;
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc1.type = "sawtooth";
+            osc2.type = "triangle";
+            osc1.frequency.setValueAtTime(110, now);
+            osc2.frequency.setValueAtTime(165, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.16, now + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + 0.95);
+            osc2.stop(now + 0.95);
+        } catch (e) {
+            console.log("Audio error:", e);
+        }
+    }
+
+    // ==========================================
+    // توابع کمکی
+    // ==========================================
+    function generateOfficerName() {
+        const r = RANKS[Math.floor(Math.random() * RANKS.length)];
+        const f = FIRST_NAMES[Math.floor(Math.random() * FIRST_NAMES.length)];
+        const l = LAST_NAMES[Math.floor(Math.random() * LAST_NAMES.length)];
+        const s = SUFFIXES[Math.floor(Math.random() * SUFFIXES.length)];
+        return s ? `${r} ${f} ${l} ${s}` : `${r} ${f} ${l}`;
+    }
+
+    function clampStats() {
+        state.fuel = Math.max(0, Math.min(100, Math.round(state.fuel)));
+        state.morale = Math.max(0, Math.min(100, Math.round(state.morale)));
+        state.cargoHealth = Math.max(0, Math.min(100, Math.round(state.cargoHealth)));
+        state.money = Math.max(0, Math.round(state.money));
+    }
+
+    function updateHUD() {
+        clampStats();
+        document.getElementById("hud-money").innerText = `$${state.money.toLocaleString()}`;
+        document.getElementById("hud-fuel").innerText = `${state.fuel}%`;
+        document.getElementById("hud-morale").innerText = `${state.morale}%`;
+        document.getElementById("hud-cargo").innerText = `${state.cargoHealth}%`;
+
+        const totalDist = START_Y - CHECKPOINT_Y;
+        const remaining = Math.max(0, player.y - CHECKPOINT_Y);
+        const miles = Math.round((remaining / totalDist) * 500);
+        document.getElementById("hud-dist").innerText = miles > 0 ? `${miles} مایل` : "در صف تنگه!";
+
+        document.getElementById("pill-fuel").classList.toggle("danger", state.fuel <= 20);
+        document.getElementById("pill-morale").classList.toggle("danger", state.morale <= 25);
+        document.getElementById("pill-cargo").classList.toggle("danger", state.cargoHealth <= 25);
+    }
+
+    function setBanner(text) {
+        const banner = document.getElementById("status-banner");
+        if (!text) {
+            banner.style.display = "none";
+        } else {
+            banner.innerText = text;
+            banner.style.display = "block";
+        }
+    }
+
+    function showModal(html) {
+        document.getElementById("modal-card").innerHTML = html;
+        document.getElementById("modal-overlay").classList.add("active");
+    }
+
+    function closeModal() {
+        document.getElementById("modal-overlay").classList.remove("active");
+    }
+
+    // محاسبه عرض ساحل‌های چپ و راست تنگه بر اساس y
+    function getChannelBounds(y) {
+        // بین y=1100 تا y=120 تنگه باریک می‌شود
+        if (y > 1150 || y < 120) {
+            return { left: 40, right: WORLD_WIDTH - 40 };
+        }
+        // منحنی باریک شدن تنگه هرمز حول y=550
+        const t = Math.sin(((1150 - y) / (1150 - 120)) * Math.PI);
+        const margin = 40 + t * 210; // حداکثر باریک شدن تا عرض حدود 400 پیکسل
+        return { left: margin, right: WORLD_WIDTH - margin };
+    }
+
+    // ==========================================
+    // مدیریت رویدادها و مراحل بازی
+    // ==========================================
+    function showIntroModal() {
+        state.phase = "INTRO";
+        showModal(`
+            <div class="modal-title">🚢 به سامانه عملیاتی «تنگه من» خوش آمدید!</div>
+            <div class="modal-desc">
+                شما کاپیتان یک کشتی باری هستید و باید از میان آب‌های آزاد به سمت <b>تنگه هرمز</b> حرکت کنید.<br><br>
+                🔹 <b>در مسیر:</b> اتفاقاتی می‌افتد که باید با موس تصمیم بگیرید.<br>
+                🔹 <b>در تنگه:</b> در صف می‌ایستید تا قایق گشتی به سمتتان بیاید و پس از پاسخ به سوالات افسر و دریافت مجوز، عبور کنید!<br><br>
+                ⌨️ حرکت با <b>W A S D</b> یا <b>فلش‌های کیبورد</b> | 📢 بوق با <b>Space</b>
+            </div>
+            <button class="btn btn-accent" onclick="startGame()">⚓ لنگر بکش و حرکت کن!</button>
+        `);
+    }
+
+    function startGame() {
+        // ریست کامل بازی
+        state.money = 200000;
+        state.fuel = 100;
+        state.morale = 85;
+        state.cargoHealth = 100;
+        state.triggeredMilestones = [];
+        state.checkpointOpen = false;
+        state.inspectionStep = 1;
+
+        player.x = WORLD_WIDTH / 2;
+        player.y = START_Y;
+        player.vx = 0;
+        player.vy = 0;
+        player.angle = -Math.PI / 2;
+
+        patrolBoat.active = false;
+        patrolBoat.x = 700;
+        patrolBoat.y = 500;
+
+        // انتخاب ۳ رویداد تصادفی برای طول مسیر
+        eventQueue = [...SEA_EVENTS].sort(() => Math.random() - 0.5).slice(0, 3);
+
+        state.phase = "SAILING";
+        closeModal();
+        updateHUD();
+        setBanner("🧭 به سمت شمال (تنگه هرمز) حرکت کنید...");
+    }
+
+    function triggerEvent(ev) {
+        state.phase = "EVENT";
+        keys = {};
+        let choicesHtml = ev.choices.map((c, idx) => `
+            <button class="btn btn-choice" onclick="resolveEvent(${idx})">
+                ${c.text}
+                <span class="choice-effect">${c.effectText}</span>
+            </button>
+        `).join("");
+
+        window.currentEvent = ev;
+        showModal(`
+            <div class="modal-title">${ev.title}</div>
+            <div class="modal-desc">${ev.desc}</div>
+            ${choicesHtml}
+        `);
+    }
+
+    function resolveEvent(choiceIdx) {
+        const ev = window.currentEvent;
+        ev.choices[choiceIdx].apply(state);
+        updateHUD();
+        closeModal();
+
+        if (!checkFailConditions()) {
+            state.phase = "SAILING";
+            setBanner("🧭 تصمیم ثبت شد! به حرکت ادامه دهید...");
+        }
+    }
+
+    function checkFailConditions() {
+        if (state.cargoHealth <= 0) {
+            triggerGameOver("📦 محموله شما بر اثر آسیب‌های مکرر از بین رفت و سفر لغو شد!");
+            return true;
+        }
+        if (state.morale <= 0) {
+            triggerGameOver("😡 خدمه کشتی شورش کردند و کنترل عرشه را در دست گرفتند!");
+            return true;
+        }
+        if (state.fuel <= 0 && (state.phase === "SAILING" || state.phase === "CROSSING")) {
+            if (state.money >= 25000) {
+                state.phase = "EVENT";
+                keys = {};
+                showModal(`
+                    <div class="modal-title">⛽ سوخت کشتی تمام شد!</div>
+                    <div class="modal-desc">وسط دریا سوخت تمام کرده‌اید! می‌توانید با پهپاد سوخت‌رسان اضطراری به مبلغ <b>$25,000</b> باک را پر کنید.</div>
+                    <button class="btn btn-accent" onclick="buyEmergencyFuel()">🚁 خرید سوخت اضطراری ($25,000)</button>
+                    <button class="btn" onclick="triggerGameOver('⛽ کشتی بدون سوخت در دریا سرگردان ماند!')">تسلیم شدن</button>
+                `);
+            } else {
+                triggerGameOver("⛽ سوخت کشتی تمام شد و پول کافی برای سوخت‌رسانی اضطراری ندارید!");
+            }
+            return true;
+        }
+        return false;
+    }
+
+    function buyEmergencyFuel() {
+        state.money -= 25000;
+        state.fuel = 50;
+        updateHUD();
+        closeModal();
+        state.phase = player.y <= CHECKPOINT_Y ? "CROSSING" : "SAILING";
+    }
+
+    function triggerGameOver(reason) {
+        state.phase = "GAME_OVER";
+        keys = {};
+        setBanner("");
+        showModal(`
+            <div class="modal-title">❌ پایان سفر!</div>
+            <div class="modal-desc">${reason}</div>
+            <button class="btn" onclick="startGame()">🔄 تلاش مجدد</button>
+        `);
+    }
+
+    // رسیدن به ورودی تنگه و ایستادن در صف
+    function arriveAtCheckpoint() {
+        state.phase = "AT_CHECKPOINT";
+        keys = {};
+        player.vx = 0;
+        player.vy = 0;
+        setBanner("⚓ در صف ورودی تنگه هرمز متوقف شدید");
+
+        showModal(`
+            <div class="modal-title">🚧 ورودی تنگه هرمز - ایستگاه صف</div>
+            <div class="modal-desc">
+                کاپیتان! به محدوده کنترل ترافیک تنگه هرمز رسیدید.<br>
+                نوبت شما در صف: <b>نفر اول صف عبور</b>.<br>
+                برای هماهنگی و اعزام شناور بازرسی ناوگان، درخواست را ارسال کنید.
+            </div>
+            <button class="btn btn-accent" onclick="requestPatrol()">📡 ارسال درخواست هماهنگی به ناوگان</button>
+        `);
+    }
+
+    function requestPatrol() {
+        closeModal();
+        state.phase = "PATROL_COMING";
+        patrolBoat.active = true;
+        patrolBoat.x = getChannelBounds(500).right - 35;
+        patrolBoat.y = 480;
+        setBanner("🚤 پیام دریافت شد! قایق گشتی ناوگان در حال حرکت به سمت شماست...");
+    }
+
+    // شروع مراحل سوالات افسر بعد از رسیدن قایق گشتی
+    function startInspection() {
+        state.phase = "INSPECTION";
+        state.officerName = generateOfficerName();
+        state.inspectionStep = 1;
+        setBanner("👮‍♂️ افسر گشت ساحلی کنار کشتی شما پهلو گرفت");
+        renderInspectionStep();
+    }
+
+    function renderInspectionStep() {
+        if (state.inspectionStep === 1) {
+            showModal(`
+                <div class="modal-title">👮‍♂️ بازرسی ناوگان هرمز (مرحله ۱ از ۳)</div>
+                <div class="modal-desc">
+                    قایق گشتی به شما رسید!<br><br>
+                    افسر مسئول پرونده: <b style="color:#0d47a1;">${state.officerName}</b><br>
+                    «سلام کاپیتان! برای صدور مجوز عبور، لطفاً به سوالات ما به ترتیب پاسخ دهید.»
+                </div>
+                <button class="btn btn-accent" onclick="nextInspectionStep(2)">سلام جناب افسر، بفرمایید ⬅️</button>
+            `);
+        } else if (state.inspectionStep === 2) {
+            const optionsHtml = Object.entries(CARGO_TYPES).map(([key, val]) => `
+                <label class="option-item">
+                    <input type="radio" name="cargo" value="${key}" ${state.selectedCargo === key ? "checked" : ""} onchange="state.selectedCargo='${key}'">
+                    <span><b>${val.name}</b> <span style="color:#64748b;font-size:12px;">(پایه عوارض: $${val.baseUsd.toLocaleString()})</span></span>
+                </label>
+            `).join("");
+
+            showModal(`
+                <div class="modal-title">📦 سوال ۱: نوع بار کشتی چیست؟ (مرحله ۲ از ۳)</div>
+                <div class="modal-desc">افسر دفترچه خود را باز کرده و نوع محموله شما را می‌پرسد:</div>
+                <div class="option-list">${optionsHtml}</div>
+                <button class="btn btn-accent" onclick="nextInspectionStep(3)">ثبت نوع بار و ادامه ⬅️</button>
+            `);
+        } else if (state.inspectionStep === 3) {
+            const cargo = CARGO_TYPES[state.selectedCargo];
+            const optionsHtml = PAYMENT_METHODS.map((pm) => `
+                <label class="option-item">
+                    <input type="radio" name="payment" value="${pm.id}" ${state.selectedPayment === pm.id ? "checked" : ""} onchange="state.selectedPayment='${pm.id}'">
+                    <div>
+                        <div style="font-weight:bold;">${pm.label}</div>
+                        <div style="font-size:12px; color:#64748b;">${pm.desc}</div>
+                    </div>
+                </label>
+            `).join("");
+
+            showModal(`
+                <div class="modal-title">💳 سوال ۲: روش پرداخت عوارض عبور؟ (مرحله ۳ از ۳)</div>
+                <div class="modal-desc">ارزش پایه عوارض برای <b>${cargo.name}</b> معادل <b>$${cargo.baseUsd.toLocaleString()}</b> است. چطور تسویه می‌کنید؟</div>
+                <div class="option-list">${optionsHtml}</div>
+                <button class="btn btn-accent" onclick="issueTransitPermit()">✅ پرداخت و صدور مجوز عبور</button>
+            `);
+        }
+    }
+
+    function nextInspectionStep(step) {
+        state.inspectionStep = step;
+        renderInspectionStep();
+    }
+
+    function issueTransitPermit() {
+        const cargo = CARGO_TYPES[state.selectedCargo];
+        let cost = cargo.baseUsd;
+
+        if (state.selectedPayment === "usd") {
+            state.money -= cost;
+            state.finalCostText = `$${cost.toLocaleString()} دلار نقد`;
+        } else if (state.selectedPayment === "btc") {
+            state.money -= cost;
+            state.finalCostText = `${(cost / 90000).toFixed(4)} BTC (بیت‌کوین)`;
+        } else if (state.selectedPayment === "saffron") {
+            const kg = Math.max(1, Math.ceil(cost / 3000));
+            state.money -= Math.round(cost * 0.8);
+            state.morale += 5;
+            state.finalCostText = `${kg} کیلوگرم زعفران سرگل + ۲۰٪ تخفیف`;
+        } else if (state.selectedPayment === "pos") {
+            const withFee = Math.round(cost * 1.03);
+            state.money -= withFee;
+            state.finalCostText = `$${withFee.toLocaleString()} معادل ریالی با کارت‌خوان سیار`;
+        } else if (state.selectedPayment === "cleaning") {
+            state.morale -= 18;
+            state.finalCostText = "شست‌وشوی کامل بدنه قایق تندرو توسط ملوانان";
+        } else if (state.selectedPayment === "music") {
+            state.money -= Math.round(cost * 0.5);
+            state.morale += 15;
+            state.finalCostText = "۱ ساعت اجرای زنده موسیقی سنتی روی آب + ۵۰٪ تخفیف";
+        }
+
+        updateHUD();
+        const permitId = `SH-${Math.floor(100000 + Math.random() * 900000)}`;
+
+        showModal(`
+            <div class="modal-title" style="color:#1b5e20;">🟢 مجوز عبور صادر شد!</div>
+            <div class="permit-box">
+                <div class="permit-header">مجوز رسمی ترانزیت تنگه هرمز | شناسه: ${permitId}</div>
+                <b>محموله:</b> ${cargo.name}<br>
+                <b>تسویه عوارض:</b> ${state.finalCostText}<br>
+                <i>«اینجانب ${state.officerName} عبور ایمن شناور فوق از تنگه هرمز را بلامانع اعلام می‌دارم.»</i>
+                <div class="stamp-row">
+                    <div class="stamp">ناوگان هفتم ساحلی<br>★ تایید شد ★<br>کنترل هرمز</div>
+                    <div class="signature">امضا: ${state.officerName}</div>
+                </div>
+            </div>
+            <button class="btn btn-accent" onclick="allowPassage()">🚢 حرکت و عبور از تنگه!</button>
+        `);
+    }
+
+    function allowPassage() {
+        closeModal();
+        state.checkpointOpen = true;
+        state.phase = "CROSSING";
+        setBanner("🟢 مسیر باز شد! با کلید W یا فلش بالا از تنگه عبور کنید!");
+    }
+
+    function triggerVictory() {
+        state.phase = "VICTORY";
+        keys = {};
+        setBanner("🎉 عبور موفق از تنگه هرمز!");
+
+        if (typeof confetti === "function") {
+            confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 } });
+        }
+
+        const score = Math.round((state.money / 1000) + state.fuel * 2 + state.morale * 3 + state.cargoHealth * 3);
+
+        showModal(`
+            <div class="modal-title" style="color:#1b5e20;">🎉 تبریک کاپیتان! از تنگه هرمز عبور کردید!</div>
+            <div class="modal-desc">کشتی شما با موفقیت از تنگه گذشت و وارد آب‌های آزاد شد. گزارش نهایی سفر:</div>
+            <div class="summary-grid">
+                <div class="summary-item">💵 پول باقی‌مانده: <b>$${state.money.toLocaleString()}</b></div>
+                <div class="summary-item">⛽ سوخت باقی‌مانده: <b>${state.fuel}%</b></div>
+                <div class="summary-item">😊 روحیه خدمه: <b>${state.morale}%</b></div>
+                <div class="summary-item">📦 سلامت بار: <b>${state.cargoHealth}%</b></div>
+            </div>
+            <div style="text-align:center; font-size:16px; font-weight:bold; color:#0d47a1; margin: 10px 0;">
+                🏆 امتیاز کل کاپیتان: ${score}
+            </div>
+            <button class="btn btn-accent" onclick="startGame()">🔄 سفر جدید</button>
+        `);
+    }
+
+    // ==========================================
+    // ورودی کیبورد و اندازه بوم
+    // ==========================================
+    window.addEventListener("keydown", (e) => {
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+            e.preventDefault();
+        }
+        keys[e.code] = true;
+        if (e.code === "Space" && !e.repeat) {
+            playHorn();
+        }
+    });
+
+    window.addEventListener("keyup", (e) => {
+        keys[e.code] = false;
+    });
+
+    function resizeCanvas() {
+        const wrapper = document.getElementById("game-wrapper");
+        canvas.width = wrapper.clientWidth;
+        canvas.height = wrapper.clientHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    // ==========================================
+    // حلقه اصلی فیزیک و رندر (Game Loop)
+    // ==========================================
+    function update(dt) {
+        waveOffset += dt * 40;
+
+        // بروزرسانی ذرات کف پشت قایق
+        for (let i = wakeParticles.length - 1; i >= 0; i--) {
+            wakeParticles[i].life -= dt * 1.4;
+            wakeParticles[i].r += dt * 10;
+            if (wakeParticles[i].life <= 0) wakeParticles.splice(i, 1);
+        }
+
+        // حرکت قایق گشتی به سمت بازیکن
+        if (state.phase === "PATROL_COMING") {
+            patrolBoat.blinkTimer += dt * 8;
+            const targetX = player.x + 62;
+            const targetY = player.y - 10;
+            const dx = targetX - patrolBoat.x;
+            const dy = targetY - patrolBoat.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist > 6) {
+                const speed = 155;
+                patrolBoat.x += (dx / dist) * speed * dt;
+                patrolBoat.y += (dy / dist) * speed * dt;
+                patrolBoat.angle = Math.atan2(dy, dx);
+                if (Math.random() < 0.4) {
+                    wakeParticles.push({ x: patrolBoat.x, y: patrolBoat.y, r: 3, life: 0.7 });
+                }
+            } else {
+                startInspection();
+            }
+            return;
+        }
+
+        if (state.phase !== "SAILING" && state.phase !== "CROSSING") return;
+
+        // کنترل حرکت بازیکن (سازگار با کیبورد فارسی و انگلیسی با e.code)
+        let thrust = 0;
+        let turn = 0;
+        if (keys["KeyW"] || keys["ArrowUp"]) thrust += 1;
+        if (keys["KeyS"] || keys["ArrowDown"]) thrust -= 0.6;
+        if (keys["KeyA"] || keys["ArrowLeft"]) turn -= 1;
+        if (keys["KeyD"] || keys["ArrowRight"]) turn += 1;
+
+        player.angle += turn * 2.1 * dt;
+
+        const maxSpeed = 195;
+        const accel = 260;
+
+        if (thrust !== 0) {
+            player.vx += Math.cos(player.angle) * thrust * accel * dt;
+            player.vy += Math.sin(player.angle) * thrust * accel * dt;
+            // مصرف سوخت تدریجی
+            state.fuel -= Math.abs(thrust) * 1.65 * dt;
+
+            if (Math.random() < 0.5) {
+                wakeParticles.push({
+                    x: player.x - Math.cos(player.angle) * 32,
+                    y: player.y - Math.sin(player.angle) * 32,
+                    r: 4,
+                    life: 0.9
+                });
+            }
+        }
+
+        // اصطکاک آب
+        player.vx *= Math.pow(0.25, dt);
+        player.vy *= Math.pow(0.25, dt);
+
+        const speed = Math.hypot(player.vx, player.vy);
+        if (speed > maxSpeed) {
+            player.vx = (player.vx / speed) * maxSpeed;
+            player.vy = (player.vy / speed) * maxSpeed;
+        }
+
+        player.x += player.vx * dt;
+        player.y += player.vy * dt;
+
+        // محدودیت عرض کانال (برخورد ملایم با ساحل)
+        const bounds = getChannelBounds(player.y);
+        if (player.x < bounds.left + 28) {
+            player.x = bounds.left + 28;
+            player.vx = Math.abs(player.vx) * 0.4;
+        }
+        if (player.x > bounds.right - 28) {
+            player.x = bounds.right - 28;
+            player.vx = -Math.abs(player.vx) * 0.4;
+        }
+        if (player.y > START_Y + 60) player.y = START_Y + 60;
+
+        updateHUD();
+        if (checkFailConditions()) return;
+
+        // بررسی رویدادهای مسیر در حین حرکت به سمت تنگه
+        if (state.phase === "SAILING") {
+            const progress = (START_Y - player.y) / (START_Y - CHECKPOINT_Y);
+
+            const milestones = [0.25, 0.52, 0.78];
+            for (let i = 0; i < milestones.length; i++) {
+                if (progress >= milestones[i] && !state.triggeredMilestones.includes(i) && eventQueue[i]) {
+                    state.triggeredMilestones.push(i);
+                    triggerEvent(eventQueue[i]);
+                    return;
+                }
+            }
+
+            // رسیدن به خط ایست تنگه
+            if (player.y <= CHECKPOINT_Y + 12) {
+                player.y = CHECKPOINT_Y + 12;
+                arriveAtCheckpoint();
+            }
+        } else if (state.phase === "CROSSING") {
+            // عبور کامل از تنگه
+            if (player.y <= FINISH_Y) {
+                triggerVictory();
+            }
+        }
+    }
+
+    function draw() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // دوربین بازیکن را دنبال می‌کند و مرکز افقی را روی بوم تنظیم می‌کنیم
+        const offsetX = (w - WORLD_WIDTH) / 2;
+        const camY = player.y - h * 0.65;
+
+        // رنگ دریا
+        const seaGrad = ctx.createLinearGradient(0, 0, 0, h);
+        seaGrad.addColorStop(0, "#0a3d62");
+        seaGrad.addColorStop(1, "#0c2461");
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.translate(offsetX, -camY);
+
+        // خطوط موج آب در دنیا
+        ctx.strokeStyle = "rgba(144, 224, 239, 0.12)";
+        ctx.lineWidth = 2;
+        const startGridY = Math.floor(camY / 80) * 80;
+        for (let y = startGridY; y < camY + h + 80; y += 80) {
+            for (let x = 60; x < WORLD_WIDTH - 60; x += 140) {
+                const shift = ((y / 80) % 2) * 60 + (waveOffset % 40);
+                ctx.beginPath();
+                ctx.moveTo(x + shift * 0.2, y);
+                ctx.quadraticCurveTo(x + 20 + shift * 0.2, y - 8, x + 40 + shift * 0.2, y);
+                ctx.stroke();
+            }
+        }
+
+        // رسم خط پایان (آزادراه بعد از تنگه)
+        ctx.strokeStyle = "rgba(72, 202, 228, 0.7)";
+        ctx.setLineDash([12, 10]);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(80, FINISH_Y);
+        ctx.lineTo(WORLD_WIDTH - 80, FINISH_Y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = "#90e0ef";
+        ctx.font = "bold 14px Vazirmatn, Tahoma";
+        ctx.textAlign = "center";
+        ctx.fillText("🌊 آب‌های آزاد بین‌المللی (خط پایان) 🌊", WORLD_WIDTH / 2, FINISH_Y - 12);
+
+        // رسم خط بازرسی تنگه هرمز (قرمز وقتی بسته، سبز وقتی باز)
+        const cpBounds = getChannelBounds(CHECKPOINT_Y);
+        ctx.strokeStyle = state.checkpointOpen ? "#2ecc71" : "#ff4d4d";
+        ctx.setLineDash([14, 10]);
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(cpBounds.left, CHECKPOINT_Y);
+        ctx.lineTo(cpBounds.right, CHECKPOINT_Y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = state.checkpointOpen ? "#a8f5c2" : "#ffb3b3";
+        ctx.fillText(
+            state.checkpointOpen ? "🟢 مسیر عبور باز است" : "🔴 ایست بازرسی و صف تنگه هرمز",
+            WORLD_WIDTH / 2,
+            CHECKPOINT_Y - 14
+        );
+
+        // رسم سواحل و صخره‌های دو طرف تنگه
+        ctx.fillStyle = "#c29b61";
+        ctx.strokeStyle = "#e9d8a6";
+        ctx.lineWidth = 4;
+
+        // ساحل چپ
+        ctx.beginPath();
+        ctx.moveTo(-400, -200);
+        for (let y = -200; y <= START_Y + 300; y += 30) {
+            ctx.lineTo(getChannelBounds(y).left, y);
+        }
+        ctx.lineTo(-400, START_Y + 300);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // ساحل راست
+        ctx.beginPath();
+        ctx.moveTo(WORLD_WIDTH + 400, -200);
+        for (let y = -200; y <= START_Y + 300; y += 30) {
+            ctx.lineTo(getChannelBounds(y).right, y);
+        }
+        ctx.lineTo(WORLD_WIDTH + 400, START_Y + 300);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // پایگاه ناوگان در ساحل راست
+        const stationX = getChannelBounds(500).right + 28;
+        ctx.fillStyle = "#264653";
+        ctx.fillRect(stationX - 20, 470, 50, 50);
+        ctx.fillStyle = "#fff";
+        ctx.font = "11px Vazirmatn, Tahoma";
+        ctx.fillText("پایگاه گشت", stationX + 5, 463);
+
+        // رسم کشتی‌های منتظر در صف
+        waitingShips.forEach(s => {
+            drawShip(s.x, s.y, -Math.PI / 2, s.color, false);
+        });
+
+        // رسم ذرات کف آب
+        wakeParticles.forEach(p => {
+            ctx.fillStyle = `rgba(255, 255, 255, ${p.life * 0.45})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // رسم قایق گشتی ناوگان (اگر فعال باشد)
+        if (patrolBoat.active) {
+            drawPatrolBoat(patrolBoat.x, patrolBoat.y, patrolBoat.angle);
+        }
+
+        // رسم کشتی بازیکن
+        drawShip(player.x, player.y, player.angle, "#e63946", true);
+
+        ctx.restore();
+    }
+
+    function drawShip(x, y, angle, hullColor, isPlayer) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle + Math.PI / 2);
+
+        // سایه زیر کشتی
+        ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+        ctx.beginPath();
+        ctx.ellipse(4, 6, 17, 36, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // بدنه کشتی
+        ctx.fillStyle = hullColor;
+        ctx.beginPath();
+        ctx.moveTo(0, -38);
+        ctx.quadraticCurveTo(18, -16, 16, 26);
+        ctx.lineTo(12, 34);
+        ctx.lineTo(-12, 34);
+        ctx.lineTo(-16, 26);
+        ctx.quadraticCurveTo(-18, -16, 0, -38);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // کانتینرها / مخازن بار روی عرشه
+        ctx.fillStyle = isPlayer ? "#f4a261" : "#a8dadc";
+        ctx.fillRect(-10, -14, 20, 14);
+        ctx.fillStyle = isPlayer ? "#2a9d8f" : "#f1faee";
+        ctx.fillRect(-10, 3, 20, 13);
+
+        // کابین فرماندهی (پل)
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(-11, 20, 22, 10);
+        ctx.fillStyle = "#1d3557";
+        ctx.fillRect(-8, 22, 16, 4);
+
+        ctx.restore();
+    }
+
+    function drawPatrolBoat(x, y, angle) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle + Math.PI / 2);
+
+        // بدنه تیز قایق تندرو
+        ctx.fillStyle = "#1d3557";
+        ctx.beginPath();
+        ctx.moveTo(0, -24);
+        ctx.lineTo(10, 14);
+        ctx.lineTo(7, 20);
+        ctx.lineTo(-7, 20);
+        ctx.lineTo(-10, 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = "#ffd166";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // چراغ گردان قرمز و آبی
+        const flashRed = Math.sin(patrolBoat.blinkTimer) > 0;
+        ctx.fillStyle = flashRed ? "#ff2a2a" : "#00b4d8";
+        ctx.beginPath();
+        ctx.arc(0, 2, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // برچسب بالای قایق گشتی
+        ctx.fillStyle = "#ffd166";
+        ctx.font = "bold 11px Vazirmatn, Tahoma";
+        ctx.textAlign = "center";
+        ctx.fillText("قایق گشتی", x, y - 30);
+    }
+
+    let lastTime = performance.now();
+    function gameLoop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        update(dt);
+        draw();
+        requestAnimationFrame(gameLoop);
+    }
+
+    // شروع اولیه
+    updateHUD();
+    showIntroModal();
+    requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>
